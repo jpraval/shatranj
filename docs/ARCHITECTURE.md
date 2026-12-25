@@ -1,0 +1,4 @@
+- `shatranj/engine.py`: no Pygame. 64-square list (a1=0), uppercase White, moves like `e2e3`, position string `placement side`, JSON saves (start + moves). Variants are `Variant` records.
+- `shatranj/ai.py`: searches a board copy; uses the engine's move and outcome functions.
+- `main.py`: Pygame UI; AI runs in a worker thread on a game copy, stale results are discarded.
+- A compact layout replaces the suggested subpackages. A new elephant move needs a per-variant move table; four players also needs turn, team, board and outcome changes.

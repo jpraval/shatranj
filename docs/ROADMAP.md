@@ -1,0 +1,7 @@
+- [x] Rules research, engine, tests
+- [x] AI
+- [x] Pygame interface, headless smoke test
+- [ ] Play-testing on a real display
+- [x] Sound, animation, textures, bundled fonts
+- [ ] AI mobility term, repetition awareness, tuned values, opening book
+- [ ] Alternative elephant moves, four-player variant

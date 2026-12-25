@@ -1,0 +1,28 @@
+test_analysis_line_is_legal (tests.test_engine.AI.test_analysis_line_is_legal) ... ok
+test_avoids_repetition_when_ahead (tests.test_engine.AI.test_avoids_repetition_when_ahead) ... ok
+test_bare_king_taken (tests.test_engine.AI.test_bare_king_taken) ... ok
+test_full_games_legal (tests.test_engine.AI.test_full_games_legal) ... ok
+test_mate_in_one (tests.test_engine.AI.test_mate_in_one) ... ok
+test_time_limit (tests.test_engine.AI.test_time_limit) ... ok
+test_bare_king (tests.test_engine.Rules.test_bare_king) ... ok
+test_checkmate (tests.test_engine.Rules.test_checkmate) ... ok
+test_counter_bare_draw (tests.test_engine.Rules.test_counter_bare_draw) ... ok
+test_fil_jumps (tests.test_engine.Rules.test_fil_jumps) ... ok
+test_pawn (tests.test_engine.Rules.test_pawn) ... ok
+test_piece_movement (tests.test_engine.Rules.test_piece_movement) ... ok
+test_pin_and_invalid (tests.test_engine.Rules.test_pin_and_invalid) ... ok
+test_promotion (tests.test_engine.Rules.test_promotion) ... ok
+test_repetition_safeguard (tests.test_engine.Rules.test_repetition_safeguard) ... ok
+test_stalemate_differs (tests.test_engine.Rules.test_stalemate_differs) ... ok
+test_state (tests.test_engine.Rules.test_state) ... ok
+test_bare_king_reply (tests.test_engine.Spec.test_bare_king_reply) ... ok
+test_fifty_moves (tests.test_engine.Spec.test_fifty_moves) ... ok
+test_kings_face (tests.test_engine.Spec.test_kings_face) ... ok
+test_opening_moves (tests.test_engine.Spec.test_opening_moves) ... ok
+test_safeguards_off (tests.test_engine.Spec.test_safeguards_off) ... ok
+test_stalemate_inversion (tests.test_engine.Spec.test_stalemate_inversion) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 6.182s
+
+OK
