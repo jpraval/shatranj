@@ -82,6 +82,18 @@ class Spec(unittest.TestCase):
         g=Game(modern_draws=True); g.quiet=99; self.assertIsNone(g.status())
         g.quiet=100; self.assertEqual(g.status()[0],0)
 
+class Puzzles(unittest.TestCase):
+    def test_solutions_end_in_mate(self):
+        from shatranj import puzzles as pz
+        for p in pz.PUZZLES:
+            g=G(p["position"])
+            self.assertIsNone(pz.solve(g,p["moves"]-1))
+            for n in range(p["moves"],0,-1):
+                m=pz.solve(g,n); self.assertIsNotNone(m); g.make_move(m)
+                if g.status(): break
+                g.make_move(pz.defend(g,n-1))
+            self.assertEqual(g.status(),(1,"checkmate"))
+
 class AI(unittest.TestCase):
     def test_mate_in_one(self):
         for v in VARIANTS:

@@ -16,7 +16,7 @@ Levels search 1–4 plies; Expert deepens for up to 5 s.
 ## How it works
 - A rules engine with no Pygame dependency supports two variants.
 - The computer uses negamax with alpha-beta pruning, iterative deepening and a transposition table, on a background thread.
-- 23 automated tests (`python -m unittest`).
+- 24 automated tests (`python -m unittest`).
 
 ## Analysis and replay
 The bar beside the board and the box under the move list show the computer's last evaluation (in pawns, positive favours White), search depth, positions searched and best line, starting with the move it chose. These come from an untuned evaluation.
@@ -25,6 +25,9 @@ Left and Right arrows step through a game; Home and End jump to either end. Pres
 ## Tournament tool
     python -m tools.tournament Normal Easy --games 10
 Results so far: docs/STRENGTH.md
+
+## Puzzles
+Choose Puzzles in the menu; go back and choose it again for the next one. You must win by continuous checks. Both solutions are verified by the engine. Dilaram's mate is usually given in five moves; with a rook block allowed it takes six.
 
 ## Known limitations
 No opening book or four-player play. AI values are untuned, with no mobility term.

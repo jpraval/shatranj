@@ -4,6 +4,7 @@ test_bare_king_taken (tests.test_engine.AI.test_bare_king_taken) ... ok
 test_full_games_legal (tests.test_engine.AI.test_full_games_legal) ... ok
 test_mate_in_one (tests.test_engine.AI.test_mate_in_one) ... ok
 test_time_limit (tests.test_engine.AI.test_time_limit) ... ok
+test_solutions_end_in_mate (tests.test_engine.Puzzles.test_solutions_end_in_mate) ... ok
 test_bare_king (tests.test_engine.Rules.test_bare_king) ... ok
 test_checkmate (tests.test_engine.Rules.test_checkmate) ... ok
 test_counter_bare_draw (tests.test_engine.Rules.test_counter_bare_draw) ... ok
@@ -23,6 +24,6 @@ test_safeguards_off (tests.test_engine.Spec.test_safeguards_off) ... ok
 test_stalemate_inversion (tests.test_engine.Spec.test_stalemate_inversion) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 6.182s
+Ran 24 tests in 9.060s
 
 OK

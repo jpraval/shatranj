@@ -2,7 +2,7 @@ import threading, pathlib, time, json, random
 import pygame as pg
 from shatranj.engine import Game, VARIANTS, in_check, color
 from shatranj.ai import choose, LEVELS
-from shatranj import theme as th
+from shatranj import theme as th, puzzles as pz
 
 SAVE=pathlib.Path.home()/".shatranj_save.json"
 HELP={
@@ -18,12 +18,21 @@ class App:
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
         self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Figurative"; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
-        self.scene="menu"; self.buttons=[]; self.token=0; self.run=True; self.new()
+        self.scene="menu"; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
+    def start_puzzle(self):
+        """Each press of the menu button offers the next puzzle."""
+        self.puzzle=pz.PUZZLES[self.number%len(pz.PUZZLES)]; self.number+=1; self.new(); self.go("play")
     def new(self):
-        self.game=Game(self.variant,modern_draws=self.safe or self.vs_ai=="watch"); self.flip=self.human==-1 and self.vs_ai is True; self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
+        if self.puzzle:
+            self.game=Game("shatranj",self.puzzle["position"]); self.flip=False; self.left=self.puzzle["moves"]
+        else:
+            self.game=Game(self.variant,modern_draws=self.safe or self.vs_ai=="watch"); self.flip=self.human==-1 and self.vs_ai is True
+        self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
     def reset(self):
         self.sel=None; self.info=None; self.anim=None; self.token+=1; self.thinking=False; self.answer=None; self.paused=False
     def think(self):
+        if self.puzzle:
+            self.answer=pz.defend(self.game,self.left); self.thinking=True; return
         self.thinking=True; token=self.token; snap=Game.from_json(self.game.to_json()); level=self.level2 if self.vs_ai=="watch" and self.game.turn==-1 else self.level
         watch=self.vs_ai=="watch"
         def work():
@@ -69,8 +78,10 @@ class App:
         if tip and over: self.tip=(tip,r.centerx,r.y-26)
         self.buttons.append((r,fn))
     def computer_turn(self):
+        if self.puzzle: return self.game.turn==-1
         return self.vs_ai=="watch" or bool(self.vs_ai) and self.game.turn!=self.human
     def who(self,side):
+        if self.puzzle: return "You" if side==1 else "Defender"
         if self.vs_ai=="watch": return self.level if side==1 else self.level2
         if self.vs_ai: return "You" if side==self.human else "Computer"
         return "Player 1" if side==1 else "Player 2"
@@ -87,7 +98,9 @@ class App:
         """Replay with the keyboard, one half-move at a time."""
         self.reset(); self.paused=True
         while (self.game.undo() if back else self.game.redo()) and whole: pass
-        self.seen=len(self.game.history); self.top=None
+        self.seen=len(self.game.history); self.top=None; self.count()
+    def count(self):
+        if self.puzzle: self.left=self.puzzle["moves"]-(len(self.game.history)+1)//2
     def scroll(self,step):
         most=max(0,(len(self.game.history)+1)//2-8)
         top=max(0,min(most,(most if self.top is None else self.top)+step))
@@ -102,13 +115,14 @@ class App:
     def undo(self):
         self.reset(); self.game.undo()
         if self.vs_ai!="watch" and self.computer_turn(): self.game.undo()
-        self.paused=self.computer_turn(); self.seen=len(self.game.history)
+        self.paused=self.computer_turn(); self.seen=len(self.game.history); self.count()
     def redo(self):
         self.reset(); self.game.redo()
         if self.vs_ai!="watch" and self.computer_turn(): self.game.redo()
         self.seen=len(self.game.history)
     def load(self):
         try:
+            self.puzzle=None
             self.game=Game.from_json(SAVE.read_text()); self.variant=self.game.key; self.reset(); self.seen=len(self.game.history); self.top=None
             d=json.loads(SAVE.read_text()); self.used=dict(zip((1,-1),d.get("used",(0,0))))
             self.limit=d.get("limit","No limit"); self.flag=d.get("flag",0); self.msg=("Game loaded",time.time())
@@ -128,7 +142,8 @@ class App:
             self.text("SHATRANJ",500,48,th.INK,self.big,True); self.text("The royal game",500,118,th.RED,self.head,True)
             for i,x in enumerate("RNBKFBNR"):
                 self.c.blit(pg.transform.smoothscale(self.art[x,1 if i%2 else -1],self.P(46,46)),self.P(316+i*46,150))
-            items=[("play","New game",lambda:(self.new(),self.go("play"))),
+            items=[("play","New game",lambda:(setattr(self,"puzzle",None),self.new(),self.go("play"))),
+              ("crown","Puzzles",self.start_puzzle),
               ("crown","Variant: "+VARIANTS[self.variant].title.split(" (")[0],lambda:self.cycle("variant",VARIANTS)),
               ("level",("White level: " if self.vs_ai=="watch" else "Difficulty: ")+self.level,lambda:self.cycle("level",LEVELS)),
               ("person","Mode: "+{True:"You vs computer",False:"Two players",
@@ -139,7 +154,7 @@ class App:
               ("shield","Draw safeguards: "+("On" if self.safe else "Off"),lambda:self.cycle("safe",[True,False])),
               ("crown","Pieces: "+self.style,self.restyle),("book","Historical rules",lambda:self.go("help")),
               ("exit","Exit",lambda:setattr(self,"run",False))]
-            for i,(ic,label,fn) in enumerate(items): self.button(label,(330,210+i*44,340,37),fn,ic)
+            for i,(ic,label,fn) in enumerate(items): self.button(label,(330,206+i*41,340,35),fn,ic)
         elif self.scene=="help":
             self.c.blit(self.paper,(0,0)); self.rule((14,14,972,672),th.GOLD,3)
             y=36
@@ -186,10 +201,11 @@ class App:
             self.text("abcdefgh"[7-n if self.flip else n],77+n*75,652,th.GOLD,self.tiny,True)
             self.text(str(n+1 if self.flip else 8-n),29,77+n*75,th.GOLD,self.tiny,True)
         c.blit(self.paper,self.P(674,32),self.R((674,32,304,636))); self.rule((674,32,304,636),th.GOLD,3)
-        self.text(g.variant.title.split(" (")[0],826,40,th.INK,self.head,True)
+        self.text(self.puzzle["title"] if self.puzzle else g.variant.title.split(" (")[0],826,40,th.INK,self.head,True)
         if end: status=("Draw" if end[0]==0 else ("White" if end[0]==1 else "Black")+" wins")+": "+end[1].split(" (")[0]
         elif time.time()-self.msg[1]<1.5: status=self.msg[0]
         elif self.thinking: status="The opponent ponders…"
+        elif self.puzzle: status=f"Win by checks in {self.left} moves"
         else: status=("White" if g.turn==1 else "Black")+" to move"+(" (check)" if in_check(b,g.turn) else "")
         self.text(status,826,70,th.RED,self.f,True)
         for n,side in enumerate((1,-1)):
@@ -199,7 +215,7 @@ class App:
             pg.draw.circle(c,th.IVORY if side==1 else th.INK,self.P(x+16,116),round(8*k))
             pg.draw.circle(c,th.GOLD,self.P(x+16,116),round(8*k),max(1,round(k)))
             self.text(self.who(side),x+30,105)
-            secs=self.used[side] if self.limit=="No limit" else max(0,int(self.limit.split()[0])*60-self.used[side]+.999)
+            secs=self.used[side] if self.limit=="No limit" or self.puzzle else max(0,int(self.limit.split()[0])*60-self.used[side]+.999)
             self.text(f"{int(secs)//60:02}:{int(secs)%60:02}",x+70,126,th.INK,self.head,True)
             for m,pc in enumerate([q for q in g.captured() if color(q)==-side][:15]):
                 c.blit(pg.transform.smoothscale(self.art[pc.upper(),-side],self.P(24,24)),self.P(x+m*8,174))
@@ -258,13 +274,18 @@ class App:
             if self.square(i).collidepoint(p):
                 sq=lambda s:"abcdefgh"[s%8]+str(s//8+1)
                 move=None if self.sel is None else sq(self.sel)+sq(i)
-                if move in g.legal_moves(): g.make_move(move); self.sel=None
+                if move in g.legal_moves():
+                    g.make_move(move); self.sel=None
+                    if self.puzzle:
+                        if pz.forced(g,self.left-1): self.left-=1
+                        else:
+                            g.undo(); self.seen=len(g.history); self.msg=("That does not force the win",time.time())
                 else: self.sel=i if g.board[i]!="." and color(g.board[i])==g.turn else None
     def tick(self):
         g=self.game; now=time.monotonic(); dt=min(1,now-self.last); self.last=now
         if self.scene=="play" and not (self.paused or self.over()):
             self.used[g.turn]+=dt
-            if self.limit!="No limit" and self.used[g.turn]>=int(self.limit.split()[0])*60:
+            if not self.puzzle and self.limit!="No limit" and self.used[g.turn]>=int(self.limit.split()[0])*60:
                 self.flag=g.turn; self.thinking=False; self.answer=None; self.token+=1; return
         if self.flag: return
         if self.answer and not self.anim and (self.vs_ai!="watch" or time.time()-self.moved>.7):
