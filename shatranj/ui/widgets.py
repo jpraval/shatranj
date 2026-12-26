@@ -22,7 +22,7 @@ class Widgets:
         self.frame=th.wood(*self.P(636,636),frame,1)
         side=round(75*k)+1
         self.tiles=[[th.wood(side,side,c,i*3+n) for i in range(8)] for n,c in enumerate((dark,light))]
-        draw=th.figure if self.style=="Figurative" else th.piece
+        draw={"Sculpted":lambda x,w,s:th.figure(x,w,s,True),"Figurative":th.figure,"Abstract":th.piece}[self.style]
         self.art={(x,c):draw(x,c==1,round(75*k)) for x in "KFRBNP" for c in (1,-1)}
         for c in (1,-1): self.art["E",c]=self.art["H",c]=self.art["B",c]
     def text(self,s,x,y,col=th.INK,font=None,center=False):
@@ -30,17 +30,27 @@ class Widgets:
         self.c.blit(t,t.get_rect(midtop=at) if center else at)
     def rule(self,box,col=th.GOLD,w=1,radius=0):
         pg.draw.rect(self.c,col,self.R(box),max(1,round(w*self.k)),border_radius=round(radius*self.k))
+    def ornament(self,box,size=16):
+        """Manuscript frame: double rule with a medallion at each corner."""
+        x,y,w,h=box; accent=th.WORLDS[self.world][5]; motif=th.star if self.world=="shatranj" else th.lotus
+        self.rule(box,th.GOLD,3); self.rule((x+7,y+7,w-14,h-14),accent,1)
+        for at in ((x,y),(x+w,y),(x,y+h),(x+w,y+h)):
+            pg.draw.circle(self.c,th.WALNUT,self.P(*at),round(size*.7*self.k))
+            motif(self.c,th.GOLD,self.P(*at),round(size*.6*self.k),max(1,round(self.k)))
+    def divider(self,x,y,half):
+        pg.draw.line(self.c,th.GOLD,self.P(x-half,y),self.P(x+half,y),max(1,round(2*self.k)))
+        (th.star if self.world=="shatranj" else th.lotus)(self.c,th.WORLDS[self.world][5],self.P(x,y),round(10*self.k),2)
     def button(self,label,box,fn,icon=None,tip=None,col=None):
         r=pg.Rect(box); x,y,k=self.view; m=pg.mouse.get_pos(); over=r.collidepoint(((m[0]-x)/k,(m[1]-y)/k))
         pg.draw.rect(self.c,(108,68,40) if over else th.WALNUT,self.R(r),border_radius=round(7*self.k))
         self.rule(r,th.GOLD,2 if over else 1,7)
         if icon:
-            n=round((r.h-12)*self.k)
+            n=round(min(26,r.h-12)*self.k)
             if (icon,n) not in self.icons: self.icons[icon,n]=th.icon(icon,n)
-            at=(r.x+22,r.centery) if label else r.center
+            at=(r.x+(18 if r.w<200 else 22),r.centery) if label else r.center
             self.c.blit(self.icons[icon,n],self.icons[icon,n].get_rect(center=self.P(*at)))
         if label:
-            t=self.f.render(label,True,th.IVORY); self.c.blit(t,t.get_rect(center=self.P(*r.center)))
+            t=self.f.render(label,True,th.IVORY); self.c.blit(t,t.get_rect(center=self.P(r.centerx+(13 if icon and r.w<200 else 0),r.centery)))
         if tip and over: self.tip=(tip,r.centerx,r.y-26)
         self.buttons.append((r,fn))
     def square(self,i):

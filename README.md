@@ -41,7 +41,7 @@ Rules and sources: docs/HISTORICAL_RULES.md
 ![Game](docs/screens/game.png)
 
 ## Art and credits
-Board, pieces and sounds are generated in code (`shatranj/theme.py`). Choose Figurative pieces (original drawings on the theme of the Indian army: chariot, elephant, horse, infantry) or Abstract (inspired by early Islamic-era sets). Neither replicates a particular set. Theme reference: http://history.chess.free.fr/india.htm. Hover over a piece to see its name. Fonts: Cinzel and EB Garamond, SIL Open Font License (see `shatranj/assets`).
+Board, pieces and sounds are generated in code (`shatranj/theme.py`). Choose Sculpted (the default, shaded relief), Figurative pieces (original drawings on the theme of the Indian army: chariot, elephant, horse, infantry) or Abstract (inspired by early Islamic-era sets). Neither replicates a particular set. Theme reference: http://history.chess.free.fr/india.htm. Hover over a piece to see its name. Fonts: Cinzel and EB Garamond, SIL Open Font License (see `shatranj/assets`).
 
 ## Game screen
 Hover over an icon to see what it does. Scroll the move list with the wheel or touchpad, or click its scrollbar. Each side has a clock: it counts up with no limit, or down from 5, 10 or 30 minutes. Running out of time loses (an app feature, not a historical rule). Undo does not give time back.

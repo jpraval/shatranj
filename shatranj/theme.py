@@ -98,7 +98,18 @@ FIGURES={
      E(40,35,18,19), P("39,41 42,32 49,28 57,32 59,41"), D(49,28), L("47,47 49,47"), L("54,47 56,47"),
      L("58,60 70,56"), E(24,52,26,28), E(30,59,14,14), D(37,66,3)]}
 
-def figure(kind,white,size):
+def bevel(mask,n):
+    """Fake volume: a soft highlight on the upper-left edge and shade on the lower right."""
+    layers=[]
+    for shift,color,strength in ((n//22,(255,250,230),210),(-n//16,(20,8,2),190)):
+        rim=mask.copy(); rim.blit(mask,(shift,shift),special_flags=pg.BLEND_RGBA_SUB)
+        rim=pg.transform.smoothscale(pg.transform.smoothscale(rim,(n//14,n//14)),(n,n))
+        rim.fill((0,0,0,strength),special_flags=pg.BLEND_RGBA_MULT)
+        rim.fill((*color,0),special_flags=pg.BLEND_RGBA_ADD)
+        rim.blit(mask,(0,0),special_flags=pg.BLEND_RGBA_MIN); layers.append(rim)
+    return layers
+
+def figure(kind,white,size,relief=False):
     n=size*5; at=lambda p:(p[0]*n/100,p[1]*n/100)
     base,shine,edge=((196,172,126),(255,248,226),(88,60,32)) if white else ((44,24,18),(140,92,62),(226,184,100))
     out=pg.Surface((n,n),pg.SRCALPHA); shade=pg.Surface((n,n),pg.SRCALPHA)
@@ -109,7 +120,10 @@ def figure(kind,white,size):
     w=max(2,n//75)
     def solid(draw):
         mask=pg.Surface((n,n),pg.SRCALPHA); draw(mask,(255,255,255),0)
-        mask.blit(shade,(0,0),special_flags=pg.BLEND_RGBA_MULT); out.blit(mask,(0,0)); draw(out,edge,w)
+        mask.blit(shade,(0,0),special_flags=pg.BLEND_RGBA_MULT); out.blit(mask,(0,0))
+        if relief:
+            for layer in bevel(mask,n): out.blit(layer,(0,0))
+        draw(out,edge,max(1,w//2) if relief else w)
     for kind_,v in FIGURES[kind]+[P("14,86 86,86 90,91 84,97 16,97 10,91")]:
         if kind_=="p": solid(lambda s,c,width:pg.draw.polygon(s,c,[at(q) for q in v],width))
         elif kind_=="e": solid(lambda s,c,width:pg.draw.ellipse(s,c,(*at(v[:2]),*at(v[2:])),width))

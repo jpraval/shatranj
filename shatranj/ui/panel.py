@@ -7,14 +7,14 @@ from ..engine import in_check, color
 class Panel:
     def draw_panel(self,end,moves,idx):
         g=self.game; b=g.board; c=self.c; k=self.k
-        c.blit(self.paper,self.P(674,32),self.R((674,32,304,636))); self.rule((674,32,304,636),th.GOLD,3)
-        self.text(self.puzzle["title"] if self.puzzle else g.variant.title.split(" (")[0],826,40,th.INK,self.head,True)
+        c.blit(self.paper,self.P(674,32),self.R((674,32,304,636))); self.ornament((674,32,304,636))
+        self.text(self.puzzle["title"] if self.puzzle else g.variant.title.split(" (")[0],826,43,th.INK,self.head,True)
         if end: status=("Draw" if end[0]==0 else ("White" if end[0]==1 else "Black")+" wins")+": "+end[1].split(" (")[0]
         elif time.time()-self.msg[1]<1.5: status=self.msg[0]
         elif self.thinking: status="The opponent ponders…"
         elif self.puzzle: status=f"Win by checks in {self.left} moves"
         else: status=("White" if g.turn==1 else "Black")+" to move"+(" (check)" if in_check(b,g.turn) else "")
-        self.text(status,826,70,th.RED,self.f,True)
+        self.text(status,826,73,th.RED,self.f,True)
         for n,side in enumerate((1,-1)):
             x=684+n*144; card=(x,100,140,70); active=not end and g.turn==side
             if active: pg.draw.rect(c,(246,226,170),self.R(card),border_radius=round(7*k))

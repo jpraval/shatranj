@@ -18,7 +18,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
         pg.init(); pg.display.set_caption("SHATRANJ — The Royal Game")
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
-        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Figurative"; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
+        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Sculpted"; self.shown="menu"; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
         self.scene="menu"; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
     def start_puzzle(self):
         """Each press of the menu button offers the next puzzle."""
@@ -28,7 +28,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
             self.game=Game("shatranj",self.puzzle["position"]); self.flip=False; self.left=self.puzzle["moves"]
         else:
             self.game=Game(self.variant,modern_draws=self.safe or self.vs_ai=="watch"); self.flip=self.human==-1 and self.vs_ai is True
-        self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
+        self.born=time.time(); self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
     def reset(self):
         self.sel=None; self.info=None; self.anim=None; self.token+=1; self.thinking=False; self.answer=None; self.paused=False
     def think(self):
@@ -75,7 +75,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
     def cycle(self,attr,opts):
         o=list(opts); setattr(self,attr,o[(o.index(getattr(self,attr))+1)%len(o)])
     def restyle(self):
-        self.cycle("style",["Figurative","Abstract"]); self.k=0
+        self.cycle("style",["Sculpted","Figurative","Abstract"]); self.k=0
     def pause(self):
         info=self.info; self.reset(); self.paused=True; self.info=info
     def go(self,scene): self.scene=scene

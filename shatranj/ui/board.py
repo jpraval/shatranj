@@ -28,7 +28,10 @@ class BoardView:
                 self.rule(r,th.RED,3)
         for i in range(64):
             r=self.square(i)
-            if b[i]!="." and not (self.anim and i==self.anim[1]): self.piece(b[i],r.x,r.y-2)
+            if b[i]!="." and not (self.anim and i==self.anim[1]):
+                # pieces drop into place file by file when a game starts
+                wait=max(0,min(1,1-(time.time()-self.born-(i%8)*.05)/.4))
+                self.piece(b[i],r.x,r.y-2-45*wait*wait)
             if self.sel is not None and any(idx(m[:2])==self.sel and idx(m[2:])==i for m in legal):
                 if b[i]!=".": pg.draw.circle(c,th.RED,self.P(*r.center),round(35*k),max(2,round(4*k)))
                 else: th.star(c,th.LAPIS,self.P(*r.center),round(10*k),0)

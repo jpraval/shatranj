@@ -9,6 +9,7 @@ class Victory:
         if not end: self.ended=None; self.dismissed=False; return
         self.ended=self.ended or time.time()
         if self.dismissed or time.time()-self.ended<.8: return   # let the last move be seen
+        before=self.c.copy(); left=1-(time.time()-self.ended-.8)/.35
         k=self.k; accent=th.WORLDS[self.world][5]; winner,reason=end
         shade=pg.Surface(self.P(608,608),pg.SRCALPHA); shade.fill((10,6,4,120)); self.c.blit(shade,self.P(36,46))
         box=(90,190,500,320)
@@ -27,3 +28,4 @@ class Victory:
         for n,(label,fn) in enumerate((first,("View board",lambda:setattr(self,"dismissed",True)),
                                        ("Main menu",lambda:(self.reset(),self.go("menu"))))):
             self.button(label,(118+n*152,436,140,40),fn)
+        if left>0: before.set_alpha(int(255*left)); self.c.blit(before,(0,0))   # fade the banner in
