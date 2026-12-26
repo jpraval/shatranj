@@ -30,7 +30,7 @@ Results so far: docs/STRENGTH.md
 Choose Puzzles in the menu; go back and choose it again for the next one. You must win by continuous checks. Both solutions are verified by the engine. Dilaram's mate is usually given in five moves; with a rook block allowed it takes six.
 
 ## Known limitations
-No opening book or four-player play. AI values are untuned, with no mobility term.
+No opening book or four-player play. AI values are untuned, with a simple mobility term.
 Rules and sources: docs/HISTORICAL_RULES.md
 
 ## Screenshots

@@ -1,7 +1,11 @@
-- [x] Rules research, engine, tests
-- [x] AI
-- [x] Pygame interface, headless smoke test
-- [ ] Play-testing on a real display
-- [x] Sound, animation, textures, bundled fonts
-- [ ] AI mobility term, repetition awareness, tuned values, opening book
-- [ ] Alternative elephant moves, four-player variant
+Done: two variants, AI, interface, art, clocks, watch mode, analysis, replay, tournament tool, puzzles.
+
+Medium
+- [x] AI mobility term, measured with the tournament tool
+- [ ] Tune piece values; measure Hard and Expert
+- [ ] Opening book from a reliable source
+
+Difficult
+- [ ] Alternative elephant moves
+- [ ] Web version
+- [ ] Four-player Chaturanga

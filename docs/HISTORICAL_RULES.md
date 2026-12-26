@@ -4,7 +4,7 @@ Chaturanga, an early Indian game, passed to Sasanian Persia (chatrang) and becam
 | Rule | Shatranj profile | Chaturanga profile (reconstruction) |
 |---|---|---|
 | Elephant | two-square diagonal leap | same; **disputed** [1][2] |
-| Stalemate | stalemating side wins (conventional account; not verified against a source for this release) | stalemated side wins (al-Adli, c. 840, per [1]; others disagree [2]) |
+| Stalemate | stalemating side wins [4] | stalemated side wins (al-Adli, c. 840, per [1]; others disagree [2]) |
 | Bare king | wins unless the bared side can bare back at once | same [1]; Gollon disputes it [2] |
 | Kings | e1/e8, facing (**choice**) | e1/e8, facing (Murray's arrangement as reported by [2]; [1] shows e1/d8) |
 | Promotion | to Firzan | to Mantri (**assumption**; accounts differ [2]) |
@@ -21,3 +21,4 @@ Chaturanga, an early Indian game, passed to Sasanian Persia (chatrang) and becam
 1. https://en.wikipedia.org/wiki/Chaturanga
 2. https://chessvariants.org/historic.dir/chaturanga.html
 3. H. J. R. Murray, *A History of Chess* (1913), as cited by [1] and [2].
+4. https://en.wikipedia.org/wiki/Shatranj (text read through a mirrored copy); see also https://www.chess.com/article/view/stalemate2

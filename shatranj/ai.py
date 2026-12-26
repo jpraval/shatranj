@@ -1,6 +1,6 @@
 """Negamax, alpha-beta, iterative deepening, transposition table."""
 import time
-from .engine import apply,revert,legal,outcome,in_check,name,color
+from .engine import pseudo,apply,revert,legal,outcome,in_check,name,color
 
 # Hand-chosen heuristics, not empirically tuned. The variants move identically, so they start equal.
 VALUES={v:dict(K=0,F=180,B=130,N=400,R=600,P=100) for v in ("shatranj","chaturanga")}
@@ -8,8 +8,9 @@ LEVELS={"Beginner":(1,None),"Easy":(2,None),"Normal":(3,None),"Hard":(4,None),"E
 MATE=100000
 class Timeout(Exception): pass
 
-def evaluate(vals,b,turn):
-    score=0
+def evaluate(vals,b,turn,mobility=0):
+    # optional mobility term: difference in available (pseudo-legal) moves
+    score=mobility*(sum(1 for _ in pseudo(b,1))-sum(1 for _ in pseudo(b,-1))) if mobility else 0
     material={c:sum(vals[p.upper()] for p in b if p!="." and color(p)==c) for c in (1,-1)}
     for s,p in enumerate(b):
         if p==".": continue
@@ -28,7 +29,7 @@ def evaluate(vals,b,turn):
         if n<5: score-=c*(5-n)*80
     return score*turn
 
-def choose(game,level="Normal",report=None,values=None):
+def choose(game,level="Normal",report=None,values=None,mobility=4):
     """report(dict) is called after each depth; score is in centipawns from White's side."""
     depth_max,limit=LEVELS[level]
     b=game.board[:]; v=game.variant; vals=values or VALUES[game.key]; tt={}
@@ -48,7 +49,7 @@ def choose(game,level="Normal",report=None,values=None):
         moves=legal(b,turn)
         o=outcome(v,b,turn,moves)
         if o: return o[0]*turn*(MATE-ply),None
-        if depth==0: return evaluate(vals,b,turn),None
+        if depth==0: return evaluate(vals,b,turn,mobility),None
         key=("".join(b),turn); hit=tt.get(key); best=None
         if hit:
             d,score,flag,best=hit
