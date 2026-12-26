@@ -17,6 +17,7 @@ test_repetition_safeguard (tests.test_engine.Rules.test_repetition_safeguard) ..
 test_stalemate_differs (tests.test_engine.Rules.test_stalemate_differs) ... ok
 test_state (tests.test_engine.Rules.test_state) ... ok
 test_bare_king_reply (tests.test_engine.Spec.test_bare_king_reply) ... ok
+test_elephant_options (tests.test_engine.Spec.test_elephant_options) ... ok
 test_fifty_moves (tests.test_engine.Spec.test_fifty_moves) ... ok
 test_kings_face (tests.test_engine.Spec.test_kings_face) ... ok
 test_opening_moves (tests.test_engine.Spec.test_opening_moves) ... ok
@@ -24,6 +25,6 @@ test_safeguards_off (tests.test_engine.Spec.test_safeguards_off) ... ok
 test_stalemate_inversion (tests.test_engine.Spec.test_stalemate_inversion) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 8.303s
+Ran 25 tests in 10.613s
 
 OK

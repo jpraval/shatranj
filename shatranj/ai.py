@@ -1,9 +1,10 @@
 """Negamax, alpha-beta, iterative deepening, transposition table."""
 import time
-from .engine import pseudo,apply,revert,legal,outcome,in_check,name,color
+from .engine import pseudo,apply,revert,legal,outcome,name,color,VARIANTS
 
 # Hand-chosen heuristics, not empirically tuned. The variants move identically, so they start equal.
-VALUES={v:dict(K=0,F=180,B=130,N=400,R=600,P=100) for v in ("shatranj","chaturanga")}
+VALUES={v:dict(K=0,F=180,B=130,N=400,R=600,P=100) for v in VARIANTS}
+for _v in VALUES.values(): _v.update(E=_v["B"],H=_v["B"])
 LEVELS={"Beginner":(1,None),"Easy":(2,None),"Normal":(3,None),"Hard":(4,None),"Expert":(30,5.0)}
 MATE=100000
 class Timeout(Exception): pass
@@ -18,7 +19,7 @@ def evaluate(vals,b,turn,mobility=0):
         centre=14-int(abs(2*f-7)+abs(2*r-7))
         v=vals[k]
         if k=="P": v+=8*(r-1 if c==1 else 6-r)
-        elif k in "NFB": v+=4*centre
+        elif k in "NFBEH": v+=4*centre
         elif k=="K":
             # shelter early, centralise in the endgame
             v+=3*centre if material[-c]<1500 else -3*centre

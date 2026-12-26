@@ -26,6 +26,9 @@ Left and Right arrows step through a game; Home and End jump to either end. Pres
     python -m tools.tournament Normal Easy --games 10
 Results so far: docs/STRENGTH.md
 
+## Elephant options
+The Variant button also offers Chaturanga with a forward-stepping or straight-leaping Gaja.
+
 ## Puzzles
 Choose Puzzles in the menu; go back and choose it again for the next one. You must win by continuous checks. Both solutions are verified by the engine. Dilaram's mate is usually given in five moves; with a rook block allowed it takes six.
 
@@ -45,3 +48,10 @@ Hover over an icon to see what it does. Scroll the move list with the wheel or t
 
 ## Computer vs computer
 Set **Mode** to Computer vs computer and pick a level for each side. The first four moves are random so games differ, and draw safeguards are always on. Use the pause icon to stop; undo and redo step one move.
+
+## Web version
+    pip install pygbag==0.9.2
+    sh tools/build_web.sh
+    python -m http.server -d build/web 8000
+Then open http://localhost:8000. To publish, set Settings → Pages → Source to "GitHub Actions" and push to `main`.
+In the browser the interface pauses while the computer thinks, Expert is limited to 3 s, and saved games may be lost on reload.

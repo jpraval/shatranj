@@ -13,7 +13,7 @@ Chaturanga, an early Indian game, passed to Sasanian Persia (chatrang) and becam
 - No castling, double step or en passant.
 - Check must be answered in both profiles. Some accounts of early chaturanga differ [2].
 - Repetition (threefold) and 70-move draws are modern safeguards, not historical rules.
-- Alternative elephant moves reported: one diagonal or one forward; two-square orthogonal leap. Not implemented.
+- Alternative elephant moves reported [1][2], selectable as variants: one diagonal or one forward step (al-Biruni); two squares straight, leaping. They keep the other Chaturanga rules (**assumption**).
 - Four-player chaturaji (described by al-Biruni, c. 1030) used dice. Not implemented.
 - Differences from modern chess: weak Firzan instead of queen, leaping Fil instead of bishop, win by baring the king.
 

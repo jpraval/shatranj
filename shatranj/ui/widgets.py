@@ -21,6 +21,7 @@ class Widgets:
         self.tiles=[[th.wood(side,side,c,i*3+n) for i in range(8)] for n,c in enumerate(((126,79,46),(208,172,116)))]
         draw=th.figure if self.style=="Figurative" else th.piece
         self.art={(x,c):draw(x,c==1,round(75*k)) for x in "KFRBNP" for c in (1,-1)}
+        for c in (1,-1): self.art["E",c]=self.art["H",c]=self.art["B",c]
     def text(self,s,x,y,col=th.INK,font=None,center=False):
         t=(font or self.f).render(s,True,col); at=self.P(x,y)
         self.c.blit(t,t.get_rect(midtop=at) if center else at)

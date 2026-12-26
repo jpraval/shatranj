@@ -58,13 +58,22 @@ class Rules(unittest.TestCase):
         self.assertEqual(g.status()[0],0)
 
 class Spec(unittest.TestCase):
+    def test_elephant_options(self):
+        forward=G("7k/p7/8/8/3E4/8/P7/K7 w","chaturanga_forward")
+        self.assertEqual(targets(forward,"d4"),{"c3","e3","c5","e5","d5"})
+        straight=G("7k/p7/8/8/3H4/8/P7/K7 w","chaturanga_straight")
+        self.assertEqual(targets(straight,"d4"),{"d2","d6","b4","f4"})
+        with self.assertRaises(ValueError): G("8/p7/8/4k3/4E3/8/P7/K7 w","chaturanga_forward")  # forward step gives check
+        check=G("8/p7/8/4k3/4E3/8/P7/K7 b","chaturanga_forward")
+        self.assertNotIn("e5d5",check.legal_moves())
+        self.assertEqual(targets(Game("chaturanga_straight"),"c1"),{"c3"})
     def test_opening_moves(self):
-        for v in VARIANTS:
+        for v in ("shatranj","chaturanga"):
             g=Game(v); self.assertEqual(len(g.legal_moves()),16)
             self.assertEqual(targets(g,"c1"),{"a3","e3"})
             self.assertFalse(targets(g,"d1")|targets(g,"e1"))
     def test_kings_face(self):
-        for v in VARIANTS:
+        for v in ("shatranj","chaturanga"):
             b=Game(v).board; self.assertEqual((b[3],b[4],b[59],b[60]),("F","K","f","k"))
     def test_stalemate_inversion(self):
         pos="7k/8/5N2/8/8/p7/P7/K5R1 b"

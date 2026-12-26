@@ -16,14 +16,23 @@ VARIANTS = {
    dict(K="Shah",F="Firzan",R="Rukh",B="Fil",N="Faras",P="Baidaq")),
  "chaturanga": Variant("Chaturanga (reconstruction)", "rnbfkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBFKBNR w", "stalemated",
    dict(K="Raja",F="Mantri",R="Ratha",B="Gaja",N="Ashva",P="Padati"))}
+# Other reported elephant moves, as their own piece letters:
+# E = one diagonal step or one step forward (reported by al-Biruni); H = two squares straight, leaping.
+for _key,_piece,_title in (("chaturanga_forward","E","Chaturanga: forward Gaja"),
+                           ("chaturanga_straight","H","Chaturanga: straight Gaja")):
+    _base=VARIANTS["chaturanga"]; _e=_piece.lower()
+    VARIANTS[_key]=Variant(_title,_base.setup.replace("B",_piece).replace("b",_e),_base.stalemate_wins_for,
+                           {**_base.names,_piece:"Gaja"})
 ORTH=[(1,0),(-1,0),(0,1),(0,-1)]; DIAG=[(1,1),(1,-1),(-1,1),(-1,-1)]
 KNIGHT=[(1,2),(2,1),(-1,2),(-2,1),(1,-2),(2,-1),(-1,-2),(-2,-1)]
-LEAP={"K":ORTH+DIAG,"F":DIAG,"B":[(2*a,2*b) for a,b in DIAG],"N":KNIGHT}
+LEAP={"K":ORTH+DIAG,"F":DIAG,"B":[(2*a,2*b) for a,b in DIAG],"N":KNIGHT,
+      "E":DIAG,"H":[(2*a,2*b) for a,b in ORTH]}
 def table(d):
     return [[(s//8+r)*8+s%8+f for f,r in d if 0<=s%8+f<8 and 0<=s//8+r<8] for s in range(64)]
 T={k:table(v) for k,v in LEAP.items()}
 RAYS=[[[ (s//8+r*i)*8+s%8+f*i for i in range(1,8) if 0<=s%8+f*i<8 and 0<=s//8+r*i<8] for f,r in ORTH] for s in range(64)]
 PAWN={c:table([(-1,c),(1,c)]) for c in (1,-1)}
+FORWARD={c:table([(0,c)]) for c in (1,-1)}
 
 def name(s): return "abcdefgh"[s%8]+str(s//8+1)
 def color(p): return 1 if p.isupper() else -1
@@ -43,14 +52,15 @@ def pseudo(b,turn):
             for t in PAWN[turn][s]:
                 if b[t]!="." and color(b[t])!=turn: yield s,t
         else:
-            for t in T[k][s]:
+            for t in T[k][s]+(FORWARD[turn][s] if k=="E" else []):
                 if b[t]=="." or color(b[t])!=turn: yield s,t
 
 def attacked(b,sq,by):
     own=(lambda k:k) if by==1 else str.lower
-    for k in "KFBN":
+    for k in "KFBNEH":
         if any(b[t]==own(k) for t in T[k][sq]): return True
     if any(b[t]==own("P") for t in PAWN[-by][sq]): return True
+    if any(b[t]==own("E") for t in FORWARD[-by][sq]): return True
     for ray in RAYS[sq]:
         for t in ray:
             if b[t]!=".":
@@ -104,7 +114,7 @@ class Game:
         b=[]
         for row in reversed(rows):
             r="".join("."*int(c) if c.isdigit() else c for c in row)
-            if len(r)!=8 or set(r)-set(".KFRBNPkfrbnp"): raise ValueError("bad rank")
+            if len(r)!=8 or set(r)-set(".KFRBNPEHkfrbnpeh"): raise ValueError("bad rank")
             b+=r
         turn=1 if side=="w" else -1
         if b.count("K")!=1 or b.count("k")!=1 or in_check(b,-turn): raise ValueError("illegal position")

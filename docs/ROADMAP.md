@@ -4,9 +4,9 @@ Medium
 - [x] AI mobility term, measured with the tournament tool
 - [x] Test piece values (no change); measure Hard
 - [ ] Measure Expert
-- [ ] Opening book from a reliable source
 
 Difficult
-- [ ] Alternative elephant moves
-- [ ] Web version
+- [x] Alternative elephant moves
+- [ ] Web version (code and deploy workflow ready; not yet built or tried in a browser)
+- [ ] Opening book (needs positions from Murray)
 - [ ] Four-player Chaturanga

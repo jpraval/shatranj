@@ -6,4 +6,4 @@
 - `main.py`: application state, input, clocks, AI thread.
 - `tools/tournament.py`: headless matches.
 
-A new elephant move needs a per-variant move table. Four players also needs changes to turns, teams, board and outcomes.
+Each elephant option is a variant with its own piece letter (B, E, H). Four players needs changes to turns, teams, board and outcomes.

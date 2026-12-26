@@ -1,13 +1,15 @@
-import threading, pathlib, time, json, random
+import asyncio, sys, threading, pathlib, time, json, random
 import pygame as pg
 from shatranj.engine import Game, color
-from shatranj.ai import choose
+from shatranj.ai import choose, LEVELS
 from shatranj import theme as th, puzzles as pz
 from shatranj.ui.widgets import Widgets
 from shatranj.ui.screens import Screens
 from shatranj.ui.board import BoardView
 from shatranj.ui.panel import Panel
 
+WEB=sys.platform=="emscripten"   # browsers have no threads
+if WEB: LEVELS["Expert"]=(30,3.0)
 SAVE=pathlib.Path.home()/".shatranj_save.json"
 
 class App(Widgets, Screens, BoardView, Panel):
@@ -16,7 +18,7 @@ class App(Widgets, Screens, BoardView, Panel):
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
         self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Figurative"; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
-        self.scene="menu"; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
+        self.scene="menu"; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
     def start_puzzle(self):
         """Each press of the menu button offers the next puzzle."""
         self.puzzle=pz.PUZZLES[self.number%len(pz.PUZZLES)]; self.number+=1; self.new(); self.go("play")
@@ -39,7 +41,8 @@ class App(Widgets, Screens, BoardView, Panel):
                 if token==self.token: self.info=d
             m=random.choice(snap.legal_moves()) if watch and len(snap.history)<4 else choose(snap,level,report)
             if token==self.token: self.answer=m
-        threading.Thread(target=work,daemon=True).start()
+        if WEB: self.job=work          # run after the next frame is on screen
+        else: threading.Thread(target=work,daemon=True).start()
     def computer_turn(self):
         if self.puzzle: return self.game.turn==-1
         return self.vs_ai=="watch" or bool(self.vs_ai) and self.game.turn!=self.human
@@ -123,7 +126,7 @@ class App(Widgets, Screens, BoardView, Panel):
             g.make_move(self.answer); self.answer=None; self.thinking=False
         elif self.scene=="play" and self.computer_turn() and not (self.thinking or self.paused or g.status()):
             self.think()
-    def loop(self,frames=None):
+    async def loop(self,frames=None):
         clock=pg.time.Clock()
         while self.run and frames!=0:
             for e in pg.event.get():
@@ -133,7 +136,10 @@ class App(Widgets, Screens, BoardView, Panel):
                 elif e.type==pg.MOUSEWHEEL and self.scene=="play": self.scroll(-e.y*2)
                 elif e.type==pg.MOUSEBUTTONDOWN and e.button==1: self.click(e.pos)
             self.tick(); self.draw(); clock.tick(30)
+            await asyncio.sleep(0)             # lets the browser repaint
+            if self.job:
+                job,self.job=self.job,None; job()
             if frames: frames-=1
         pg.quit()
 
-if __name__=="__main__": App().loop()
+if __name__=="__main__": asyncio.run(App().loop())
