@@ -150,3 +150,22 @@ def icon(name,size,c=IVORY):
     elif name=="book": l((50,24),(14,16),(14,76),(50,84),(86,76),(86,16),closed=True); l((50,24),(50,84))
     elif name=="exit": l((48,14),(16,14),(16,86),(48,86)); l((38,50),(76,50)); f((68,32),(92,50),(68,68))
     return pg.transform.smoothscale(s,(size,size))
+
+# one world per family of variants: backdrop, motif colour, dark and light squares, frame, accent
+WORLDS={"shatranj":((20,40,72),(48,88,122),(46,92,108),(214,200,164),(30,38,62),(74,166,170)),
+        "chaturanga":((84,26,28),(140,62,44),(146,60,38),(232,190,112),(72,32,20),(226,140,44))}
+
+def lotus(surf,color,c,r,width=1):
+    """Eight petals around a small centre."""
+    for i in range(8):
+        a=i*math.pi/4
+        at=lambda d,t: (c[0]+d*math.cos(a+t),c[1]+d*math.sin(a+t))
+        pg.draw.polygon(surf,color,[at(r*.25,0),at(r*.65,.3),at(r,0),at(r*.65,-.3)],width)
+    pg.draw.circle(surf,color,c,max(2,r*.16),width)
+
+def glow(size,color,strength=170):
+    """Soft round light, brightest in the middle."""
+    s=pg.Surface((size,size),pg.SRCALPHA); half=size//2
+    for r in range(half,0,-2):
+        pg.draw.circle(s,(*color,int(strength*(1-r/half)**.6)),(half,half),r)
+    return s

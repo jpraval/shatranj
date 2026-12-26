@@ -45,8 +45,8 @@ class Screens:
                     if w: line+=w+" "
                 y+=5
             self.button("Back",(440,636,120,38),lambda:self.go("menu"))
-        else: self.draw_game()
+        else: self.draw_game(); self.draw_victory()
         if self.tip:
             t,x,y=self.tip; w=self.f.size(t)[0]/k+18; box=(min(x-w/2,990-w),max(4,y),w,24)
             pg.draw.rect(self.c,th.PARCH,self.R(box)); self.rule(box); self.text(t,box[0]+9,box[1]-1)
-        self.win.fill(th.LAPIS); self.win.blit(self.c,self.view[:2]); pg.display.flip()
+        self.win.fill(th.WORLDS[self.world][0]); self.win.blit(self.c,self.view[:2]); pg.display.flip()

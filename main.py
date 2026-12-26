@@ -7,18 +7,19 @@ from shatranj.ui.widgets import Widgets
 from shatranj.ui.screens import Screens
 from shatranj.ui.board import BoardView
 from shatranj.ui.panel import Panel
+from shatranj.ui.victory import Victory
 
 WEB=sys.platform=="emscripten"   # browsers have no threads
 if WEB: LEVELS["Expert"]=(30,3.0)
 SAVE=pathlib.Path.home()/".shatranj_save.json"
 
-class App(Widgets, Screens, BoardView, Panel):
+class App(Widgets, Screens, BoardView, Panel, Victory):
     def __init__(self):
         pg.init(); pg.display.set_caption("SHATRANJ — The Royal Game")
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
         self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Figurative"; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
-        self.scene="menu"; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
+        self.scene="menu"; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
     def start_puzzle(self):
         """Each press of the menu button offers the next puzzle."""
         self.puzzle=pz.PUZZLES[self.number%len(pz.PUZZLES)]; self.number+=1; self.new(); self.go("play")

@@ -9,16 +9,19 @@ class Widgets:
     def rescale(self):
         w,h=self.win.get_size(); k=min(w/1000,h/700)
         self.view=((w-int(1000*k))//2,(h-int(700*k))//2,k)
-        if k==self.k: return
+        key=self.game.key if self.scene=="play" else self.variant
+        world="shatranj" if key=="shatranj" else "chaturanga"
+        if k==self.k and world==self.world: return
+        self.world=world; back,motif,dark,light,frame,_=th.WORLDS[world]
         self.k=k; self.icons={}; size=self.P(1000,700); self.c=pg.Surface(size)
         self.f=th.font(round(19*k)); self.small=th.font(round(15*k)); self.tiny=th.font(round(11*k),True)
         self.head=th.font(round(22*k),True); self.big=th.font(round(54*k),True)
-        self.paper=th.parchment(*size); self.night=pg.Surface(size); self.night.fill(th.LAPIS)
+        self.paper=th.parchment(*size); self.night=pg.Surface(size); self.night.fill(back)
         for x in range(0,1001,100):
-            for y in range(0,701,100): th.star(self.night,(44,66,102),self.P(x,y),round(34*k))
-        self.frame=th.wood(*self.P(636,636),th.WALNUT,1)
+            for y in range(0,701,100): (th.star if world=="shatranj" else th.lotus)(self.night,motif,self.P(x,y),round(34*k))
+        self.frame=th.wood(*self.P(636,636),frame,1)
         side=round(75*k)+1
-        self.tiles=[[th.wood(side,side,c,i*3+n) for i in range(8)] for n,c in enumerate(((126,79,46),(208,172,116)))]
+        self.tiles=[[th.wood(side,side,c,i*3+n) for i in range(8)] for n,c in enumerate((dark,light))]
         draw=th.figure if self.style=="Figurative" else th.piece
         self.art={(x,c):draw(x,c==1,round(75*k)) for x in "KFRBNP" for c in (1,-1)}
         for c in (1,-1): self.art["E",c]=self.art["H",c]=self.art["B",c]

@@ -6,4 +6,4 @@ cp -r main.py shatranj build/shatranj-web/
 find build -name __pycache__ -exec rm -rf {} +
 python -m pygbag --build build/shatranj-web
 mv build/shatranj-web/build/web build/web
-echo "Built build/web. To try it: python -m http.server -d build/web 8000"
+echo "Built build/web. To try it locally: sh tools/run_web.sh"

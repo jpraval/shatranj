@@ -52,6 +52,10 @@ Set **Mode** to Computer vs computer and pick a level for each side. The first f
 ## Web version
     pip install pygbag==0.9.2
     sh tools/build_web.sh
-    python -m http.server -d build/web 8000
+    sh tools/run_web.sh
 Then open http://localhost:8000. To publish, set Settings → Pages → Source to "GitHub Actions" and push to `main`.
 In the browser the interface pauses while the computer thinks, Expert is limited to 3 s, and saved games may be lost on reload.
+
+## Variant themes
+![Shatranj](docs/screens/shatranj.png)
+![Chaturanga](docs/screens/chaturanga.png)
