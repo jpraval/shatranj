@@ -23,3 +23,16 @@ shatranj: Normal vs Normal  B mobility 4 -> A wins 3, draws 1, B wins 6
 ```
 
 B did better in all three matches, so the term is now on by default. The level-against-level results above were measured before this change.
+
+## Hard and value checks
+- Shatranj, Hard vs Normal: 6 games finished, Hard won 6.
+- Expert not measured (5 s per move makes matches slow).
+- Value changes, Easy vs Easy, Shatranj:
+
+```
+F=100: 30 games, default 6, draws 18, changed 6
+F=260: 24 games, default 5, draws 12, changed 7
+N=300: 24 games, default 4, draws 16, changed 4
+```
+
+No clear difference, so values are unchanged.
