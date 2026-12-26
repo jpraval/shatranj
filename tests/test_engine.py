@@ -45,6 +45,8 @@ class Rules(unittest.TestCase):
         g=G("7k/7R/8/8/8/8/8/K7 b")
         self.assertIsNone(g.status()); g.make_move("h8h7")
         self.assertEqual(g.status(),(0,"both kings bare"))
+        for v in ("chaturanga","chaturanga_forward","chaturanga_straight"):
+            self.assertEqual(G("7k/7R/8/8/8/8/8/K7 b",v).status(),(1,"bare king"))
     def test_state(self):
         g=Game(); start=g.position()
         g.make_move("e2e3"); self.assertEqual(g.turn,-1)
@@ -66,7 +68,8 @@ class Spec(unittest.TestCase):
         with self.assertRaises(ValueError): G("8/p7/8/4k3/4E3/8/P7/K7 w","chaturanga_forward")  # forward step gives check
         check=G("8/p7/8/4k3/4E3/8/P7/K7 b","chaturanga_forward")
         self.assertNotIn("e5d5",check.legal_moves())
-        self.assertEqual(targets(Game("chaturanga_straight"),"c1"),{"c3"})
+        g=Game("chaturanga_straight")
+        self.assertEqual((g.board[0],g.board[2]),("H","R")); self.assertEqual(targets(g,"a1"),{"a3"})
     def test_opening_moves(self):
         for v in ("shatranj","chaturanga"):
             g=Game(v); self.assertEqual(len(g.legal_moves()),16)
@@ -79,8 +82,8 @@ class Spec(unittest.TestCase):
         pos="7k/8/5N2/8/8/p7/P7/K5R1 b"
         self.assertEqual([G(pos,v).status()[0] for v in ("shatranj","chaturanga")],[1,-1])
     def test_bare_king_reply(self):
+        self.assertIsNone(G("7k/7R/8/8/8/8/8/K7 b").status())
         for v in VARIANTS:
-            self.assertIsNone(G("7k/7R/8/8/8/8/8/K7 b",v).status())
             self.assertEqual(G("7k/8/8/8/8/8/7R/K7 b",v).status(),(1,"bare king"))
     def test_safeguards_off(self):
         for v in VARIANTS:

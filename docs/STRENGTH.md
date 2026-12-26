@@ -36,3 +36,5 @@ N=300: 24 games, default 4, draws 16, changed 4
 ```
 
 No clear difference, so values are unchanged.
+
+Note: these matches were run before the Chaturanga bare-king rule was corrected.

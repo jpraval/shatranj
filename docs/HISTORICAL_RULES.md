@@ -5,7 +5,7 @@ Chaturanga, an early Indian game, passed to Sasanian Persia (chatrang) and becam
 |---|---|---|
 | Elephant | two-square diagonal leap | same; **disputed** [1][2] |
 | Stalemate | stalemating side wins [4] | stalemated side wins (al-Adli, c. 840, per [1]; others disagree [2]) |
-| Bare king | wins unless the bared side can bare back at once | same [1]; Gollon disputes it [2] |
+| Bare king | wins unless the bared side can bare back at once (then a draw) | whoever bares first wins (Murray p. 61) |
 | Kings | e1/e8, facing (**choice**) | e1/e8, facing (Murray's arrangement as reported by [2]; [1] shows e1/d8) |
 | Promotion | to Firzan | to Mantri (**assumption**; accounts differ [2]) |
 
@@ -17,7 +17,14 @@ Chaturanga, an early Indian game, passed to Sasanian Persia (chatrang) and becam
 - Four-player chaturaji (described by al-Biruni, c. 1030) used dice. Not implemented.
 - Differences from modern chess: weak Firzan instead of queen, leaping Fil instead of bishop, win by baring the king.
 
-## Sources (web pages; Murray's book was not consulted directly)
+## Checked against Murray, A History of Chess (1913)
+- Stalemate: the Indian rule gives the stalemated player the win (al-Adli, pp. 57, 61).
+- Bare king: Indian and Medinese players gave the win to whoever bared first; Persian and Arabic players generally drew (p. 61).
+- Elephant: three moves recorded; the diagonal leap is probably the oldest (pp. 59-60).
+- Straight-leaping elephant: starts in the corner, chariot on the elephant's usual square (pp. 57, 60).
+- Older Indian chess promoted only to the counsellor (p. 86).
+
+## Sources (web pages; Murray pp. 51-97 excerpt consulted for the Indian rules)
 1. https://en.wikipedia.org/wiki/Chaturanga
 2. https://chessvariants.org/historic.dir/chaturanga.html
 3. H. J. R. Murray, *A History of Chess* (1913), as cited by [1] and [2].

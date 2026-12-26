@@ -6,6 +6,7 @@ import json
 @dataclass(frozen=True)
 class Variant:
     title: str; setup: str; stalemate_wins_for: str; names: dict
+    counter_bare: bool=True   # may a bared king draw by baring back at once?
 
 # Modern safeguard, not a historical rule: 50 moves by each side (counted in half-moves).
 MODERN_FIFTY_MOVE_RULE = 100
@@ -15,14 +16,18 @@ VARIANTS = {
  "shatranj": Variant("Shatranj", "rnbfkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBFKBNR w", "stalemater",
    dict(K="Shah",F="Firzan",R="Rukh",B="Fil",N="Faras",P="Baidaq")),
  "chaturanga": Variant("Chaturanga (reconstruction)", "rnbfkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBFKBNR w", "stalemated",
-   dict(K="Raja",F="Mantri",R="Ratha",B="Gaja",N="Ashva",P="Padati"))}
+   dict(K="Raja",F="Mantri",R="Ratha",B="Gaja",N="Ashva",P="Padati"),
+   counter_bare=False)}   # Indian rule: whoever bares first wins (Murray p. 61)
 # Other reported elephant moves, as their own piece letters:
 # E = one diagonal step or one step forward (reported by al-Biruni); H = two squares straight, leaping.
 for _key,_piece,_title in (("chaturanga_forward","E","Chaturanga: forward Gaja"),
                            ("chaturanga_straight","H","Chaturanga: straight Gaja")):
     _base=VARIANTS["chaturanga"]; _e=_piece.lower()
     VARIANTS[_key]=Variant(_title,_base.setup.replace("B",_piece).replace("b",_e),_base.stalemate_wins_for,
-                           {**_base.names,_piece:"Gaja"})
+                           {**_base.names,_piece:"Gaja"},_base.counter_bare)
+# Al-Adli: the straight-leaping elephant starts in the corner, the chariot beside it (Murray pp. 57, 60).
+from dataclasses import replace
+VARIANTS["chaturanga_straight"]=replace(VARIANTS["chaturanga_straight"],setup="hnrfkrnh/pppppppp/8/8/8/8/PPPPPPPP/HNRFKRNH w")
 ORTH=[(1,0),(-1,0),(0,1),(0,-1)]; DIAG=[(1,1),(1,-1),(-1,1),(-1,-1)]
 KNIGHT=[(1,2),(2,1),(-1,2),(-2,1),(1,-2),(2,-1),(-1,-2),(-2,-1)]
 LEAP={"K":ORTH+DIAG,"F":DIAG,"B":[(2*a,2*b) for a,b in DIAG],"N":KNIGHT,
@@ -96,6 +101,7 @@ def outcome(v,b,turn,moves):
     if me and them: return 0,"both kings bare"
     if them: return turn,"bare king"
     if me:
+        if not v.counter_bare: return -turn,"bare king"
         for s,t in moves:
             old=apply(b,s,t); can=bare(b,-turn); revert(b,s,t,old)
             if can: return None

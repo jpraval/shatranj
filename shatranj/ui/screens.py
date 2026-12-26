@@ -6,10 +6,10 @@ from ..ai import LEVELS
 HELP={
  "Origins":"Chaturanga ('four divisions' of an army) is an early Indian ancestor of chess. It passed to Sasanian Persia as chatrang, and after the Arab conquest became shatranj.",
  "Pieces":"Shah/Raja: one step any way. Firzan/Mantri: one diagonal step. Fil/Gaja: leaps two diagonally. Rukh/Ratha: slides straight. Faras/Ashva: knight. Baidaq/Padati: one forward, captures diagonally, becomes Firzan/Mantri.",
- "Winning":"Checkmate, or bare the enemy king (draw if it can bare yours at once). Stalemate: in this Shatranj profile the stalemating side wins; in this reconstructed Chaturanga the stalemated side wins (a configurable reading of a report attributed to al-Adli, not settled fact).",
+ "Winning":"Checkmate, or bare the enemy king (in Shatranj it is a draw if the bared king can bare yours at once; in Chaturanga whoever bares first wins). Stalemate: in this Shatranj profile the stalemating side wins; in this reconstructed Chaturanga the stalemated side wins (a configurable reading of a report attributed to al-Adli, not settled fact).",
  "Unlike modern chess":"No castling, double pawn step or en passant. Repetition and move-limit draws are optional modern safeguards.",
  "Uncertainty":"Early Indian rules are not fully known, above all the elephant's move. This two-player Chaturanga is a reconstruction. Sources are listed below.",
- "Sources":"en.wikipedia.org/wiki/Chaturanga and /wiki/Shatranj; chessvariants.org/historic.dir/chaturanga.html; H. J. R. Murray, A History of Chess (1913), as cited by these."}
+ "Sources":"en.wikipedia.org/wiki/Chaturanga and /wiki/Shatranj; chessvariants.org/historic.dir/chaturanga.html; H. J. R. Murray, A History of Chess (1913), pp. 57-61 checked directly for the Indian rules."}
 
 class Screens:
     def draw(self):
