@@ -16,7 +16,7 @@ Levels search 1–4 plies; Expert deepens for up to 5 s.
 ## How it works
 - A rules engine with no Pygame dependency supports two variants.
 - The computer uses negamax with alpha-beta pruning, iterative deepening and a transposition table, on a background thread.
-- 24 automated tests (`python -m unittest`).
+- 26 automated tests (`python -m unittest`).
 
 ## Analysis and replay
 The bar beside the board and the box under the move list show the computer's last evaluation (in pawns, positive favours White), search depth, positions searched and best line, starting with the move it chose. These come from an untuned evaluation.

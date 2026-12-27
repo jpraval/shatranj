@@ -59,6 +59,11 @@ def piece(kind,white,size):
         pg.draw.line(out,edge,at((29 if kind!="P" else 37,y)),at((71 if kind!="P" else 63,y)),max(2,n//110))
     return pg.transform.smoothscale(out,(size,size))
 
+def royal(kind,white,size):
+    """A Royal piece from its PNG: Amber is the light army, Mewar the dark."""
+    image=pg.image.load(str(ASSETS/"pieces"/f"{'amber' if white else 'mewar'}_{kind}.png"))
+    return pg.transform.smoothscale(image,(size,size))
+
 def click_sound(pitch=520):
     """A short synthesised wooden knock; returns None without an audio device."""
     try:
@@ -98,7 +103,18 @@ FIGURES={
      E(40,35,18,19), P("39,41 42,32 49,28 57,32 59,41"), D(49,28), L("47,47 49,47"), L("54,47 56,47"),
      L("58,60 70,56"), E(24,52,26,28), E(30,59,14,14), D(37,66,3)]}
 
-def figure(kind,white,size):
+def bevel(mask,n):
+    """Fake volume: a soft highlight on the upper-left edge and shade on the lower right."""
+    layers=[]
+    for shift,color,strength in ((n//22,(255,250,230),210),(-n//16,(20,8,2),190)):
+        rim=mask.copy(); rim.blit(mask,(shift,shift),special_flags=pg.BLEND_RGBA_SUB)
+        rim=pg.transform.smoothscale(pg.transform.smoothscale(rim,(n//14,n//14)),(n,n))
+        rim.fill((0,0,0,strength),special_flags=pg.BLEND_RGBA_MULT)
+        rim.fill((*color,0),special_flags=pg.BLEND_RGBA_ADD)
+        rim.blit(mask,(0,0),special_flags=pg.BLEND_RGBA_MIN); layers.append(rim)
+    return layers
+
+def figure(kind,white,size,relief=False):
     n=size*5; at=lambda p:(p[0]*n/100,p[1]*n/100)
     base,shine,edge=((196,172,126),(255,248,226),(88,60,32)) if white else ((44,24,18),(140,92,62),(226,184,100))
     out=pg.Surface((n,n),pg.SRCALPHA); shade=pg.Surface((n,n),pg.SRCALPHA)
@@ -109,7 +125,10 @@ def figure(kind,white,size):
     w=max(2,n//75)
     def solid(draw):
         mask=pg.Surface((n,n),pg.SRCALPHA); draw(mask,(255,255,255),0)
-        mask.blit(shade,(0,0),special_flags=pg.BLEND_RGBA_MULT); out.blit(mask,(0,0)); draw(out,edge,w)
+        mask.blit(shade,(0,0),special_flags=pg.BLEND_RGBA_MULT); out.blit(mask,(0,0))
+        if relief:
+            for layer in bevel(mask,n): out.blit(layer,(0,0))
+        draw(out,edge,max(1,w//2) if relief else w)
     for kind_,v in FIGURES[kind]+[P("14,86 86,86 90,91 84,97 16,97 10,91")]:
         if kind_=="p": solid(lambda s,c,width:pg.draw.polygon(s,c,[at(q) for q in v],width))
         elif kind_=="e": solid(lambda s,c,width:pg.draw.ellipse(s,c,(*at(v[:2]),*at(v[2:])),width))
@@ -150,3 +169,22 @@ def icon(name,size,c=IVORY):
     elif name=="book": l((50,24),(14,16),(14,76),(50,84),(86,76),(86,16),closed=True); l((50,24),(50,84))
     elif name=="exit": l((48,14),(16,14),(16,86),(48,86)); l((38,50),(76,50)); f((68,32),(92,50),(68,68))
     return pg.transform.smoothscale(s,(size,size))
+
+# one world per family of variants: backdrop, motif colour, dark and light squares, frame, accent
+WORLDS={"shatranj":((20,40,72),(48,88,122),(46,92,108),(214,200,164),(30,38,62),(74,166,170)),
+        "chaturanga":((84,26,28),(140,62,44),(146,60,38),(232,190,112),(72,32,20),(226,140,44))}
+
+def lotus(surf,color,c,r,width=1):
+    """Eight petals around a small centre."""
+    for i in range(8):
+        a=i*math.pi/4
+        at=lambda d,t: (c[0]+d*math.cos(a+t),c[1]+d*math.sin(a+t))
+        pg.draw.polygon(surf,color,[at(r*.25,0),at(r*.65,.3),at(r,0),at(r*.65,-.3)],width)
+    pg.draw.circle(surf,color,c,max(2,r*.16),width)
+
+def glow(size,color,strength=170):
+    """Soft round light, brightest in the middle."""
+    s=pg.Surface((size,size),pg.SRCALPHA); half=size//2
+    for r in range(half,0,-2):
+        pg.draw.circle(s,(*color,int(strength*(1-r/half)**.6)),(half,half),r)
+    return s

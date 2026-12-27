@@ -1,4 +1,4 @@
-import asyncio, sys, threading, pathlib, time, json, random
+import asyncio, sys, traceback, threading, pathlib, time, json, random
 import pygame as pg
 from shatranj.engine import Game, color
 from shatranj.ai import choose, LEVELS
@@ -7,18 +7,19 @@ from shatranj.ui.widgets import Widgets
 from shatranj.ui.screens import Screens
 from shatranj.ui.board import BoardView
 from shatranj.ui.panel import Panel
+from shatranj.ui.victory import Victory
 
 WEB=sys.platform=="emscripten"   # browsers have no threads
 if WEB: LEVELS["Expert"]=(30,3.0)
 SAVE=pathlib.Path.home()/".shatranj_save.json"
 
-class App(Widgets, Screens, BoardView, Panel):
+class App(Widgets, Screens, BoardView, Panel, Victory):
     def __init__(self):
         pg.init(); pg.display.set_caption("SHATRANJ — The Royal Game")
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
-        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Figurative"; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
-        self.scene="menu"; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
+        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Royal"; self.shown="menu"; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
+        self.scene="menu"; self.view=(0,0,1.0); self.buttons=[]; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
     def start_puzzle(self):
         """Each press of the menu button offers the next puzzle."""
         self.puzzle=pz.PUZZLES[self.number%len(pz.PUZZLES)]; self.number+=1; self.new(); self.go("play")
@@ -27,7 +28,7 @@ class App(Widgets, Screens, BoardView, Panel):
             self.game=Game("shatranj",self.puzzle["position"]); self.flip=False; self.left=self.puzzle["moves"]
         else:
             self.game=Game(self.variant,modern_draws=self.safe or self.vs_ai=="watch"); self.flip=self.human==-1 and self.vs_ai is True
-        self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
+        self.born=time.time(); self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
     def reset(self):
         self.sel=None; self.info=None; self.anim=None; self.token+=1; self.thinking=False; self.answer=None; self.paused=False
     def think(self):
@@ -74,7 +75,7 @@ class App(Widgets, Screens, BoardView, Panel):
     def cycle(self,attr,opts):
         o=list(opts); setattr(self,attr,o[(o.index(getattr(self,attr))+1)%len(o)])
     def restyle(self):
-        self.cycle("style",["Figurative","Abstract"]); self.k=0
+        self.cycle("style",["Royal","Sculpted","Figurative","Abstract"]); self.k=0
     def pause(self):
         info=self.info; self.reset(); self.paused=True; self.info=info
     def go(self,scene): self.scene=scene
@@ -142,4 +143,19 @@ class App(Widgets, Screens, BoardView, Panel):
             if frames: frames-=1
         pg.quit()
 
-if __name__=="__main__": asyncio.run(App().loop())
+async def main():
+    print("SHATRANJ: starting")
+    try:
+        await App().loop()
+    except Exception:
+        report=traceback.format_exc(); print(report)
+        if not WEB: raise
+        # a browser gives no terminal, so show the error on the page itself
+        window=pg.display.get_surface() or pg.display.set_mode((1000,700)); font=pg.font.Font(None,22)
+        while True:
+            pg.event.pump(); window.fill((60,8,8))
+            for n,line in enumerate(report.splitlines()[-28:]):
+                window.blit(font.render(line[:130],True,(255,235,200)),(12,12+n*24))
+            pg.display.flip(); await asyncio.sleep(.1)
+
+if __name__=="__main__": asyncio.run(main())

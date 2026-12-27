@@ -1,4 +1,4 @@
-import asyncio, sys, threading, pathlib, time, json, random
+import asyncio, sys, traceback, threading, pathlib, time, json, random
 import pygame as pg
 from shatranj.engine import Game, color
 from shatranj.ai import choose, LEVELS
@@ -19,7 +19,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
         self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Royal"; self.shown="menu"; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
-        self.scene="menu"; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
+        self.scene="menu"; self.view=(0,0,1.0); self.buttons=[]; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
     def start_puzzle(self):
         """Each press of the menu button offers the next puzzle."""
         self.puzzle=pz.PUZZLES[self.number%len(pz.PUZZLES)]; self.number+=1; self.new(); self.go("play")
@@ -143,4 +143,19 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
             if frames: frames-=1
         pg.quit()
 
-if __name__=="__main__": asyncio.run(App().loop())
+async def main():
+    print("SHATRANJ: starting")
+    try:
+        await App().loop()
+    except Exception:
+        report=traceback.format_exc(); print(report)
+        if not WEB: raise
+        # a browser gives no terminal, so show the error on the page itself
+        window=pg.display.get_surface() or pg.display.set_mode((1000,700)); font=pg.font.Font(None,22)
+        while True:
+            pg.event.pump(); window.fill((60,8,8))
+            for n,line in enumerate(report.splitlines()[-28:]):
+                window.blit(font.render(line[:130],True,(255,235,200)),(12,12+n*24))
+            pg.display.flip(); await asyncio.sleep(.1)
+
+if __name__=="__main__": asyncio.run(main())

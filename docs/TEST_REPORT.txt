@@ -1,3 +1,5 @@
+pygame 2.6.1 (SDL 2.28.4, Python 3.12.3)
+Hello from the pygame community. https://www.pygame.org/contribute.html
 test_analysis_line_is_legal (tests.test_engine.AI.test_analysis_line_is_legal) ... ok
 test_avoids_repetition_when_ahead (tests.test_engine.AI.test_avoids_repetition_when_ahead) ... ok
 test_bare_king_taken (tests.test_engine.AI.test_bare_king_taken) ... ok
@@ -23,8 +25,9 @@ test_kings_face (tests.test_engine.Spec.test_kings_face) ... ok
 test_opening_moves (tests.test_engine.Spec.test_opening_moves) ... ok
 test_safeguards_off (tests.test_engine.Spec.test_safeguards_off) ... ok
 test_stalemate_inversion (tests.test_engine.Spec.test_stalemate_inversion) ... ok
+test_click_before_first_frame (tests.test_ui.Startup.test_click_before_first_frame) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 10.846s
+Ran 26 tests in 10.192s
 
 OK
