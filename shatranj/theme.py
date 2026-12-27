@@ -59,6 +59,11 @@ def piece(kind,white,size):
         pg.draw.line(out,edge,at((29 if kind!="P" else 37,y)),at((71 if kind!="P" else 63,y)),max(2,n//110))
     return pg.transform.smoothscale(out,(size,size))
 
+def royal(kind,white,size):
+    """A Royal piece from its PNG: Amber is the light army, Mewar the dark."""
+    image=pg.image.load(str(ASSETS/"pieces"/f"{'amber' if white else 'mewar'}_{kind}.png"))
+    return pg.transform.smoothscale(image,(size,size))
+
 def click_sound(pitch=520):
     """A short synthesised wooden knock; returns None without an audio device."""
     try:

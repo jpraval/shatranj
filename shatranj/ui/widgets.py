@@ -21,8 +21,13 @@ class Widgets:
             for y in range(0,701,100): (th.star if world=="shatranj" else th.lotus)(self.night,motif,self.P(x,y),round(34*k))
         self.frame=th.wood(*self.P(636,636),frame,1)
         side=round(75*k)+1
+        if self.style=="Royal": dark,light,frame=(98,56,32),(228,208,168),(58,31,18)   # teak and ivory
         self.tiles=[[th.wood(side,side,c,i*3+n) for i in range(8)] for n,c in enumerate((dark,light))]
-        draw={"Sculpted":lambda x,w,s:th.figure(x,w,s,True),"Figurative":th.figure,"Abstract":th.piece}[self.style]
+        if self.style=="Royal":
+            self.frame=th.wood(*self.P(636,636),frame,1)
+            for row in self.tiles:
+                for tile in row: pg.draw.rect(tile,(176,138,70),tile.get_rect().inflate(-round(7*k),-round(7*k)),1)
+        draw={"Royal":th.royal,"Sculpted":lambda x,w,s:th.figure(x,w,s,True),"Figurative":th.figure,"Abstract":th.piece}[self.style]
         self.art={(x,c):draw(x,c==1,round(75*k)) for x in "KFRBNP" for c in (1,-1)}
         for c in (1,-1): self.art["E",c]=self.art["H",c]=self.art["B",c]
     def text(self,s,x,y,col=th.INK,font=None,center=False):

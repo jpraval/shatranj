@@ -25,6 +25,6 @@ test_safeguards_off (tests.test_engine.Spec.test_safeguards_off) ... ok
 test_stalemate_inversion (tests.test_engine.Spec.test_stalemate_inversion) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 11.172s
+Ran 25 tests in 10.846s
 
 OK

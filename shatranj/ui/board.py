@@ -31,10 +31,13 @@ class BoardView:
             if b[i]!="." and not (self.anim and i==self.anim[1]):
                 # pieces drop into place file by file when a game starts
                 wait=max(0,min(1,1-(time.time()-self.born-(i%8)*.05)/.4))
-                self.piece(b[i],r.x,r.y-2-45*wait*wait)
+                lift=4+2*math.sin(time.time()*5) if i==self.sel else 0   # the chosen piece hovers
+                self.piece(b[i],r.x,r.y-2-45*wait*wait-lift)
             if self.sel is not None and any(idx(m[:2])==self.sel and idx(m[2:])==i for m in legal):
                 if b[i]!=".": pg.draw.circle(c,th.RED,self.P(*r.center),round(35*k),max(2,round(4*k)))
-                else: th.star(c,th.LAPIS,self.P(*r.center),round(10*k),0)
+                else:
+                    mark=(236,190,70) if self.style=="Royal" else th.LAPIS
+                    th.star(c,mark,self.P(*r.center),round(10*k),0)
         if self.anim:
             taken=g.history[-1][5]; age=time.time()-self.anim[2]
             if taken!="." and age<.4:
