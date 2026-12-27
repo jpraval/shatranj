@@ -18,6 +18,7 @@ test_promotion (tests.test_engine.Rules.test_promotion) ... ok
 test_repetition_safeguard (tests.test_engine.Rules.test_repetition_safeguard) ... ok
 test_stalemate_differs (tests.test_engine.Rules.test_stalemate_differs) ... ok
 test_state (tests.test_engine.Rules.test_state) ... ok
+test_setups (tests.test_engine.Shuffled.test_setups) ... ok
 test_bare_king_reply (tests.test_engine.Spec.test_bare_king_reply) ... ok
 test_elephant_options (tests.test_engine.Spec.test_elephant_options) ... ok
 test_fifty_moves (tests.test_engine.Spec.test_fifty_moves) ... ok
@@ -28,6 +29,6 @@ test_stalemate_inversion (tests.test_engine.Spec.test_stalemate_inversion) ... o
 test_click_before_first_frame (tests.test_ui.Startup.test_click_before_first_frame) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 10.192s
+Ran 27 tests in 10.240s
 
 OK

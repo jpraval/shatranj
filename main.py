@@ -2,7 +2,7 @@ import asyncio, sys, traceback, threading, pathlib, time, json, random
 import pygame as pg
 from shatranj.engine import Game, color
 from shatranj.ai import choose, LEVELS
-from shatranj import theme as th, puzzles as pz
+from shatranj import theme as th, puzzles as pz, shuffle
 from shatranj.ui.widgets import Widgets
 from shatranj.ui.screens import Screens
 from shatranj.ui.board import BoardView
@@ -18,16 +18,29 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
         pg.init(); pg.display.set_caption("SHATRANJ — The Royal Game")
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
-        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Royal"; self.shown="menu"; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
-        self.scene="menu"; self.view=(0,0,1.0); self.buttons=[]; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
+        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Royal"; self.shown="menu"; self.typed=""; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
+        self.scene="menu"; self.view=(0,0,1.0); self.setup="Classical"; self.shuffle_no=random.randrange(1,2881); self.buttons=[]; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
     def start_puzzle(self):
         """Each press of the menu button offers the next puzzle."""
         self.puzzle=pz.PUZZLES[self.number%len(pz.PUZZLES)]; self.number+=1; self.new(); self.go("play")
+    def setup_position(self):
+        if self.setup=="Classical": return None
+        # variants have different counts, so wrap the number into range
+        self.shuffle_no=(self.shuffle_no-1)%len(shuffle.arrangements(self.variant))+1
+        return shuffle.position(self.variant,self.shuffle_no)
+    def reshuffle(self):
+        self.shuffle_no=random.randrange(1,len(shuffle.arrangements(self.variant))+1)
+    def type_number(self,key):
+        """Type a setup number on the menu to replay or share it."""
+        if key.isdigit(): self.typed=(self.typed+key)[-4:]
+        elif key=="\b": self.typed=self.typed[:-1]
+        else: return
+        if self.typed and int(self.typed): self.shuffle_no=int(self.typed)
     def new(self):
         if self.puzzle:
             self.game=Game("shatranj",self.puzzle["position"]); self.flip=False; self.left=self.puzzle["moves"]
         else:
-            self.game=Game(self.variant,modern_draws=self.safe or self.vs_ai=="watch"); self.flip=self.human==-1 and self.vs_ai is True
+            self.game=Game(self.variant,self.setup_position(),modern_draws=self.safe or self.vs_ai=="watch"); self.flip=self.human==-1 and self.vs_ai is True
         self.born=time.time(); self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
     def reset(self):
         self.sel=None; self.info=None; self.anim=None; self.token+=1; self.thinking=False; self.answer=None; self.paused=False
@@ -90,7 +103,9 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
     def load(self):
         try:
             self.puzzle=None
-            self.game=Game.from_json(SAVE.read_text()); self.variant=self.game.key; self.reset(); self.seen=len(self.game.history); self.top=None
+            self.game=Game.from_json(SAVE.read_text()); self.variant=self.game.key; self.reset()
+            found=shuffle.number(self.variant,self.game.start)
+            self.setup="Shuffled" if found else "Classical"; self.shuffle_no=found or self.shuffle_no; self.seen=len(self.game.history); self.top=None
             d=json.loads(SAVE.read_text()); self.used=dict(zip((1,-1),d.get("used",(0,0))))
             self.limit=d.get("limit","No limit"); self.puzzle=next((z for z in pz.PUZZLES if z["title"]==d.get("puzzle")),None); self.count(); self.flag=d.get("flag",0); self.msg=("Game loaded",time.time())
         except Exception: self.msg=("No saved game",time.time())
@@ -134,6 +149,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
                 if e.type==pg.QUIT: self.run=False
                 elif e.type==pg.KEYDOWN and self.scene=="play" and e.key in (pg.K_LEFT,pg.K_RIGHT,pg.K_HOME,pg.K_END):
                     self.step(e.key in (pg.K_LEFT,pg.K_HOME),e.key in (pg.K_HOME,pg.K_END))
+                elif e.type==pg.KEYDOWN and self.scene=="menu" and self.setup=="Shuffled": self.type_number(e.unicode)
                 elif e.type==pg.MOUSEWHEEL and self.scene=="play": self.scroll(-e.y*2)
                 elif e.type==pg.MOUSEBUTTONDOWN and e.button==1: self.click(e.pos)
             self.tick(); self.draw(); clock.tick(30)

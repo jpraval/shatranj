@@ -106,6 +106,21 @@ class Puzzles(unittest.TestCase):
                 g.make_move(pz.defend(g,n-1))
             self.assertEqual(g.status(),(1,"checkmate"))
 
+class Shuffled(unittest.TestCase):
+    def test_setups(self):
+        from shatranj import shuffle
+        counts={"shatranj":4320,"chaturanga":4320,"chaturanga_straight":2880,"chaturanga_forward":5040}
+        for v,total in counts.items():
+            rows=shuffle.arrangements(v); self.assertEqual(len(set(rows)),total)
+            for n in (1,total//2,total):
+                start=shuffle.position(v,n); g=Game(v,start)
+                self.assertEqual(shuffle.number(v,start) or n,n)
+                self.assertEqual([p.upper() for p in g.board[:8]],[p.upper() for p in g.board[56:]])
+                self.assertEqual(Game.from_json(g.to_json()).position(),start)
+                g.make_move(choose(g,"Beginner"))
+        for row in shuffle.arrangements("shatranj"):
+            a,b=row.index("B"),row.rindex("B"); self.assertNotEqual(a%4,b%4)
+
 class AI(unittest.TestCase):
     def test_mate_in_one(self):
         for v in VARIANTS:

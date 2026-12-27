@@ -1,14 +1,14 @@
 """Panel methods of the App."""
 import time
 import pygame as pg
-from .. import theme as th
+from .. import theme as th, shuffle
 from ..engine import in_check, color
 
 class Panel:
     def draw_panel(self,end,moves,idx):
         g=self.game; b=g.board; c=self.c; k=self.k
         c.blit(self.paper,self.P(674,32),self.R((674,32,304,636))); self.ornament((674,32,304,636))
-        self.text(self.puzzle["title"] if self.puzzle else g.variant.title.split(" (")[0],826,43,th.INK,self.head,True)
+        self.text(self.puzzle["title"] if self.puzzle else g.variant.title.split(" (")[0].split(":")[0]+(f" #{n}" if (n:=shuffle.number(g.key,g.start)) else ""),826,43,th.INK,self.head,True)
         if end: status=("Draw" if end[0]==0 else ("White" if end[0]==1 else "Black")+" wins")+": "+end[1].split(" (")[0]
         elif time.time()-self.msg[1]<1.5: status=self.msg[0]
         elif self.thinking: status="The opponent ponders…"

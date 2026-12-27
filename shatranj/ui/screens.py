@@ -29,13 +29,14 @@ class Screens:
             items=[("crown","Variant: "+VARIANTS[self.variant].title.split(" (")[0],lambda:self.cycle("variant",VARIANTS)),
               ("person","Mode: "+{True:"You vs computer",False:"Two players","watch":"Computer vs computer"}[self.vs_ai],
                   lambda:self.cycle("vs_ai",[True,False,"watch"])),
+              ("restart","Setup: "+self.setup,lambda:(self.cycle("setup",["Classical","Shuffled"]),setattr(self,"typed",""))),
               ("level",("White level: " if watch else "Difficulty: ")+self.level,lambda:self.cycle("level",LEVELS)),
               ("level","Black level: "+self.level2,lambda:self.cycle("level2",LEVELS)) if watch else
                   ("side","You play: "+("White" if self.human==1 else "Black"),lambda:self.cycle("human",[1,-1])),
               ("clock","Time each: "+self.limit,lambda:self.cycle("limit",["No limit","5 min","10 min","30 min"])),
               ("shield","Draw safeguards: "+("On" if self.safe else "Off"),lambda:self.cycle("safe",[True,False])),
               ("crown","Pieces: "+self.style,self.restyle)]
-            for n,(ic,label,fn) in enumerate(items): self.button(label,(70,256+n*46+(14 if n>3 else 0),380,38),fn,ic)
+            for n,(ic,label,fn) in enumerate(items): self.button(label,(70,248+n*43+(10 if n>4 else 0),380,36),fn,ic)
             for n,(ic,label,fn) in enumerate((("crown","Puzzles",self.start_puzzle),("book","History",lambda:self.go("help")),
                     ("exit","Exit",lambda:setattr(self,"run",False)))):
                 self.button(label,(70+n*128,608,124,40),fn,ic)
@@ -43,13 +44,16 @@ class Screens:
             title=VARIANTS[self.variant].title.split(" (")[0]
             self.text(title,740,56,th.INK,self.head,True); self.divider(740,100,150)
             self.rule((550,126,380,380),th.WALNUT,6); self.rule((550,126,380,380),th.GOLD,2)
-            rows=VARIANTS[self.variant].setup.split()[0].split("/")
+            rows=(self.setup_position() or VARIANTS[self.variant].setup).split()[0].split("/")
             for y,row in enumerate(rows):
                 row="".join("."*int(q) if q.isdigit() else q for q in row)
                 for x,q in enumerate(row):
                     at=(556+x*46,132+y*46)
                     c.blit(self.tiles[(x+y+1)%2][x],self.P(*at),self.R((0,0,46,46)))
                     if q!=".": c.blit(pg.transform.smoothscale(self.art[q.upper(),1 if q.isupper() else -1],self.P(46,46)),self.P(*at))
+            if self.setup=="Shuffled":
+                self.button(f"Position {self.shuffle_no}: reshuffle",(590,620,300,36),
+                            lambda:(self.reshuffle(),setattr(self,"typed","")),"restart")
             shat=self.variant=="shatranj"
             for n,line in enumerate(("The Persian and Arabic game" if shat else "A reconstruction of the Indian ancestor",
                     "Win by checkmate, stalemate or bare king" if shat else "A stalemated player wins",
