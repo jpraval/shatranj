@@ -59,9 +59,9 @@ def piece(kind,white,size):
         pg.draw.line(out,edge,at((29 if kind!="P" else 37,y)),at((71 if kind!="P" else 63,y)),max(2,n//110))
     return pg.transform.smoothscale(out,(size,size))
 
-def royal(kind,white,size):
+def royal(kind,white,size,prefix=""):
     """A Royal piece from its PNG: Amber is the light army, Mewar the dark."""
-    image=pg.image.load(str(ASSETS/"pieces"/f"{'amber' if white else 'mewar'}_{kind}.png"))
+    image=pg.image.load(str(ASSETS/"pieces"/f"{prefix}{'amber' if white else 'mewar'}_{kind}.png"))
     return pg.transform.smoothscale(image,(size,size))
 
 def click_sound(pitch=520):
@@ -114,7 +114,7 @@ def bevel(mask,n):
         rim.blit(mask,(0,0),special_flags=pg.BLEND_RGBA_MIN); layers.append(rim)
     return layers
 
-def figure(kind,white,size,relief=False):
+def figure(kind,white,size,relief=False,art=None):
     n=size*5; at=lambda p:(p[0]*n/100,p[1]*n/100)
     base,shine,edge=((196,172,126),(255,248,226),(88,60,32)) if white else ((44,24,18),(140,92,62),(226,184,100))
     out=pg.Surface((n,n),pg.SRCALPHA); shade=pg.Surface((n,n),pg.SRCALPHA)
@@ -129,7 +129,7 @@ def figure(kind,white,size,relief=False):
         if relief:
             for layer in bevel(mask,n): out.blit(layer,(0,0))
         draw(out,edge,max(1,w//2) if relief else w)
-    for kind_,v in FIGURES[kind]+[P("14,86 86,86 90,91 84,97 16,97 10,91")]:
+    for kind_,v in (art or FIGURES)[kind]+[P("14,86 86,86 90,91 84,97 16,97 10,91")]:
         if kind_=="p": solid(lambda s,c,width:pg.draw.polygon(s,c,[at(q) for q in v],width))
         elif kind_=="e": solid(lambda s,c,width:pg.draw.ellipse(s,c,(*at(v[:2]),*at(v[2:])),width))
         elif kind_=="l": pg.draw.lines(out,edge,False,[at(q) for q in v],w)
@@ -188,3 +188,29 @@ def glow(size,color,strength=170):
     for r in range(half,0,-2):
         pg.draw.circle(s,(*color,int(strength*(1-r/half)**.6)),(half,half),r)
     return s
+
+# Procession: riders and animals. Original drawings, themed on the Indian chessmen Hyde illustrated (reproduced by Murray).
+_EL=FIGURES["B"]; _ELEPHANT=_EL[:3]+_EL[8:10]+_EL[10:12]
+_LEGS=lambda xs: [P(f"{x},62 {x+7},62 {x+7},84 {x},84") for x in xs]
+PROCESSION={
+"K":_ELEPHANT+[P("26,26 48,26 48,38 26,38"),L("26,32 48,32"),P("32,26 33,17 41,17 42,26"),E(32,8,10,10),
+    L("46,26 46,6"),P("28,8 34,2 46,0 58,2 64,8"),D(46,1,3)],
+"F":_LEGS((27,35,52,60))+[E(22,45,44,23),P("32,50 42,36 54,50"),P("58,52 66,34 68,20 78,16 90,24 88,30 76,30 72,44 68,62"),
+    D(78,21),L("22,52 16,68"),P("36,40 38,24 48,24 50,40"),E(37,11,12,14),P("37,15 39,8 47,7 50,15"),L("50,28 62,12")],
+"R":FIGURES["R"],
+"B":_ELEPHANT+[P("26,30 54,30 54,38 26,38"),L("30,30 30,4"),P("30,4 56,10 30,19"),D(39,11,3)],
+"N":[P("20,58 30,50 60,50 68,32 74,26 78,18 80,28 92,42 88,48 78,43 74,60 66,66 70,84 63,84 58,68 40,68 34,84 27,84 30,66"),
+    D(79,33),L("20,56 11,66 14,78"),P("40,52 62,52 58,68 44,68"),P("42,50 43,32 55,32 58,50"),E(43,18,13,15),
+    P("43,23 45,15 53,14 57,23"),L("54,38 66,30 64,8"),D(50,59,3)],
+"P":[P("36,88 41,68 39,52 59,52 57,68 63,88 55,88 49,72 45,88"),E(40,33,18,19),P("39,39 42,30 49,26 57,30 59,39"),D(49,26),
+    L("66,20 76,32 79,48 76,62 66,74"),L("66,20 66,74"),L("34,48 84,48"),P("80,43 90,48 80,53"),L("56,56 66,48")]}
+_base=lambda w: P(f"{50-w},82 {50+w},82 {54+w},88 {46-w},88")
+STAUNTON={
+"K":[_base(20),P("34,82 42,44 58,44 66,82"),E(32,36,36,11),P("38,38 34,22 66,22 62,38"),P("46,22 46,14 39,14 39,8 46,8 46,1 54,1 54,8 61,8 61,14 54,14 54,22")],
+"F":[_base(19),P("35,82 43,44 57,44 65,82"),E(33,37,34,10),P("37,39 27,16 39,28 42,11 50,26 58,11 61,28 73,16 63,39"),
+    E(23,11,8,8),E(38,5,8,8),E(54,5,8,8),E(69,11,8,8)],
+"R":[_base(21),P("32,82 36,42 64,42 68,82"),P("28,44 28,22 37,22 37,30 45,30 45,22 55,22 55,30 63,30 63,22 72,22 72,44")],
+"B":[_base(19),P("36,82 44,54 56,54 64,82"),E(34,47,32,10),E(34,14,32,38),E(45,5,10,10),L("44,36 58,22")],
+"N":[_base(20),P("30,82 34,66 44,52 30,56 22,48 30,36 42,28 44,14 52,24 58,20 72,34 76,54 70,82"),D(46,34,3),D(27,49),L("56,28 66,44 66,68")],
+"P":[_base(17),P("34,82 43,54 57,54 66,82"),E(36,48,28,10),E(39,28,22,23)]}
+for _art in (PROCESSION,STAUNTON): assert set(_art)==set("KFRBNP")

@@ -88,7 +88,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory):
     def cycle(self,attr,opts):
         o=list(opts); setattr(self,attr,o[(o.index(getattr(self,attr))+1)%len(o)])
     def restyle(self):
-        self.cycle("style",["Royal","Sculpted","Figurative","Abstract"]); self.k=0
+        self.cycle("style",["Royal","Battle","Sculpted","Figurative","Procession","Staunton","Abstract"]); self.k=0
     def pause(self):
         info=self.info; self.reset(); self.paused=True; self.info=info
     def go(self,scene): self.scene=scene
