@@ -12,7 +12,8 @@ class BoardView:
         if len(moves)==self.seen+1:
             took=g.history[-1][5]!="."; snd=self.thud if took else self.knock
             if snd: snd.play()
-            self.anim=(*last,time.time())
+            self.anim=(*last,time.time()-(.22 if self.skip else 0)); self.skip=False   # a dropped piece needs no slide
+            if "+" in self.limit and not self.puzzle: self.used[-g.turn]-=int(self.limit.split("+")[1][:-1])
         self.seen=len(moves)
         if self.anim and (time.time()-self.anim[2]>.45 or not moves): self.anim=None
         c.blit(self.night,(0,0)); c.blit(self.frame,self.P(22,32)); self.rule((22,32,636,636),th.GOLD,3); self.rule((36,46,608,608),th.GOLD,2)
@@ -28,7 +29,7 @@ class BoardView:
                 self.rule(r,th.RED,3)
         for i in range(64):
             r=self.square(i)
-            if b[i]!="." and not (self.anim and i==self.anim[1]):
+            if b[i]!="." and not (self.drag and i==self.sel and pg.mouse.get_pressed()[0]) and not (self.anim and i==self.anim[1]):
                 # pieces drop into place file by file when a game starts
                 wait=max(0,min(1,1-(time.time()-self.born-(i%8)*.05)/.4))
                 lift=4+2*math.sin(time.time()*5) if i==self.sel else 0   # the chosen piece hovers

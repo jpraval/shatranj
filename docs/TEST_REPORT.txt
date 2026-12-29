@@ -29,10 +29,11 @@ test_safeguards_off (tests.test_engine.Spec.test_safeguards_off) ... ok
 test_stalemate_inversion (tests.test_engine.Spec.test_stalemate_inversion) ... ok
 test_autosave_continue_and_confirm (tests.test_ui.Aids.test_autosave_continue_and_confirm) ... ok
 test_hint_is_legal (tests.test_ui.Aids.test_hint_is_legal) ... ok
+test_practice_record_review_and_increment (tests.test_ui.Extra.test_practice_record_review_and_increment) ... ok
 test_click_before_first_frame (tests.test_ui.Startup.test_click_before_first_frame) ... ok
 test_every_piece_style_draws (tests.test_ui.Startup.test_every_piece_style_draws) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 14.730s
+Ran 32 tests in 15.614s
 
 OK

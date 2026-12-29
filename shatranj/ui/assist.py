@@ -7,21 +7,22 @@ from ..engine import Game, legal, color
 
 class Assist:
     # ---- auto-save: a file on the desktop, localStorage in a browser (which outlives the tab)
-    def store(self,text=None):
+    def store(self,text=None,key="shatranj"):
         """Write the auto-save; an empty string removes it."""
         try:
             if self.web:
                 from platform import window
-                window.localStorage.setItem("shatranj",text)
-            elif text: self.auto.write_text(text)
-            else: self.auto.unlink(missing_ok=True)
+                window.localStorage.setItem(key,text)
+            elif text: self.path(key).write_text(text)
+            else: self.path(key).unlink(missing_ok=True)
         except Exception: pass                     # never let saving stop the game
-    def saved(self):
+    def path(self,key): return self.auto if key=="shatranj" else self.auto.with_name(f".shatranj_{key}.json")
+    def saved(self,key="shatranj"):
         try:
             if self.web:
                 from platform import window
-                return str(window.localStorage.getItem("shatranj") or "").strip("null") or None
-            return self.auto.read_text() or None
+                return str(window.localStorage.getItem(key) or "").strip("null") or None
+            return self.path(key).read_text() or None
         except Exception: return None
     def snapshot(self):
         d=json.loads(self.game.to_json())

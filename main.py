@@ -9,17 +9,18 @@ from shatranj.ui.board import BoardView
 from shatranj.ui.panel import Panel
 from shatranj.ui.victory import Victory
 from shatranj.ui.assist import Assist
+from shatranj.ui.extras import Extras
 
 WEB=sys.platform=="emscripten"   # browsers have no threads
 if WEB: LEVELS["Expert"]=(30,3.0)
 SAVE=pathlib.Path.home()/".shatranj_save.json"
 
-class App(Widgets, Screens, BoardView, Panel, Victory, Assist):
+class App(Widgets, Screens, BoardView, Panel, Victory, Assist, Extras):
     def __init__(self):
         pg.init(); pg.display.set_caption("SHATRANJ — The Royal Game")
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
-        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Royal"; self.shown="menu"; self.web=WEB; self.auto=SAVE.with_name(".shatranj_autosave.json"); self.stored=None; self.typed=""; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
+        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Royal"; self.shown="menu"; self.danger=True; self.drag=False; self.skip=False; self.counted=set(); self.marks={}; self.reviewing=""; self.web=WEB; self.auto=SAVE.with_name(".shatranj_autosave.json"); self.stored=None; self.typed=""; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
         self.scene="menu"; self.view=(0,0,1.0); self.setup="Classical"; self.shuffle_no=random.randrange(1,2881); self.buttons=[]; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
     def start_puzzle(self):
         """Each press of the menu button offers the next puzzle."""
@@ -42,9 +43,9 @@ class App(Widgets, Screens, BoardView, Panel, Victory, Assist):
             self.game=Game("shatranj",self.puzzle["position"]); self.flip=False; self.left=self.puzzle["moves"]
         else:
             self.game=Game(self.variant,self.setup_position(),modern_draws=self.safe or self.vs_ai=="watch"); self.flip=self.human==-1 and self.vs_ai is True
-        self.born=time.time(); self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
+        self.born=time.time(); self.marks={}; self.reviewing=""; self.reset(); self.used={1:0.0,-1:0.0}; self.flag=0; self.top=None
     def reset(self):
-        self.sel=None; self.info=None; self.anim=None; self.token+=1; self.thinking=False; self.answer=None; self.paused=False; self.hint=None; self.ask=None
+        self.sel=None; self.info=None; self.anim=None; self.token+=1; self.thinking=False; self.answer=None; self.paused=False; self.hint=None; self.ask=None; self.drag=False
     def think(self):
         if self.puzzle:
             self.answer=pz.defend(self.game,self.left); self.thinking=True; return
@@ -122,6 +123,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory, Assist):
             if p[0]>=954: self.top=None; self.scroll(-int((1-(p[1]-236)/224)*max(0,(len(g.history)+1)//2-8)))
             return
         if self.ask: return
+        if self.scene=="learn": self.practise(pos); return
         if self.flag or self.scene!="play" or self.computer_turn(): return
         for i in range(64):
             if self.square(i).collidepoint(p):
@@ -133,7 +135,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory, Assist):
                         if pz.forced(g,self.left-1): self.left-=1
                         else:
                             g.undo(); self.seen=len(g.history); self.msg=("That does not force the win",time.time())
-                else: self.sel=i if g.board[i]!="." and color(g.board[i])==g.turn else None
+                else: self.drag=True; self.sel=i if g.board[i]!="." and color(g.board[i])==g.turn else None
     def tick(self):
         g=self.game; now=time.monotonic(); dt=min(1,now-self.last); self.last=now
         if self.scene=="play" and not (self.paused or self.ask or self.over()):
@@ -156,9 +158,10 @@ class App(Widgets, Screens, BoardView, Panel, Victory, Assist):
                 elif e.type==pg.KEYDOWN and self.scene=="menu" and self.setup=="Shuffled": self.type_number(e.unicode)
                 elif e.type==pg.KEYDOWN and self.scene=="play" and e.key==pg.K_h: self.ask_hint()
                 elif e.type==pg.KEYDOWN and e.key==pg.K_ESCAPE: self.ask=None
+                elif e.type==pg.MOUSEBUTTONUP and e.button==1: self.release(e.pos)
                 elif e.type==pg.MOUSEWHEEL and self.scene=="play": self.scroll(-e.y*2)
                 elif e.type==pg.MOUSEBUTTONDOWN and e.button==1: self.click(e.pos)
-            self.tick(); self.draw(); self.autosave(); clock.tick(30)
+            self.tick(); self.draw(); self.autosave(); self.note_result(); clock.tick(30)
             await asyncio.sleep(0)             # lets the browser repaint
             if self.job:
                 job,self.job=self.job,None; job()

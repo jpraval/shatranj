@@ -43,7 +43,7 @@ class Panel:
                 h=g.history[ply]; mv=h[4]; q=h[0][idx(mv[:2])]; x=722+col*120
                 if ply==len(moves)-1: self.rule((x-3,y+1,112,26),th.RED,1,5)
                 c.blit(pg.transform.smoothscale(self.art[q.upper(),color(q)],self.P(26,26)),self.P(x,y))
-                self.text(mv[:2]+(" × " if h[5]!="." else " – ")+mv[2:],x+30,y+1)
+                self.text(mv[:2]+(" × " if h[5]!="." else " – ")+mv[2:]+(" ?" if ply in self.marks else ""),x+30,y+1)
         if not moves: self.text("No moves yet",826,250,th.INK,self.f,True)
         if most:
             pg.draw.rect(c,(196,172,126),self.R((960,236,8,224)),border_radius=round(4*k))
@@ -52,7 +52,8 @@ class Panel:
         self.rule((684,466,284,84),th.GOLD,1,7); info=self.info
         score=info["score"] if info else 0
         if end: score=end[0]*100000
-        if info:
+        if self.reviewing: self.text(self.review_text(),826,495,th.RED,self.f,True)
+        elif info:
             verdict=("White" if score>0 else "Black")+" can force a win" if abs(score)>90000 else f"{score/100:+.2f}"
             self.text(f"{verdict}   depth {info['depth']}",692,469,th.RED,self.small)
             self.text(f"{info['nodes']:,} positions in {info['seconds']:.1f} s",692,488,th.INK,self.small)

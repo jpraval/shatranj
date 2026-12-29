@@ -25,7 +25,7 @@ class Victory:
         if winner and not solved: self.text(self.who(winner),340,362,th.INK,self.f,True)
         self.text(f"{(len(self.game.history)+1)//2} moves",340,390,th.INK,self.small,True)
         first=("Next puzzle",self.start_puzzle) if solved else ("Play again",self.new)
-        for n,(label,fn) in enumerate((first,("View board",lambda:setattr(self,"dismissed",True)),
+        for n,(label,fn) in enumerate((first,("Review game",self.start_review),
                                        ("Main menu",lambda:(self.reset(),self.go("menu"))))):
             self.button(label,(118+n*152,436,140,40),fn)
         if left>0: before.set_alpha(int(255*left)); self.c.blit(before,(0,0))   # fade the banner in

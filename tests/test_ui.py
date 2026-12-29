@@ -19,6 +19,18 @@ class Aids(unittest.TestCase):
             time.sleep(.05)
         self.assertIn(app.hint[1],app.game.legal_moves()); app.draw()
 
+class Extra(unittest.TestCase):
+    def test_practice_record_review_and_increment(self):
+        app=main.App(); app.auto=main.SAVE.with_name("auto.json")
+        for v in main.Game.__init__.__globals__["VARIANTS"]:
+            app.variant=v
+            for n in range(6):
+                app.learn(n); app.draw(); self.assertTrue(app.want)
+        app.variant="shatranj"; app.vs_ai=True; app.level="Easy"; app.limit="5 min +3s"; app.new(); app.go("play"); app.draw()
+        app.game.make_move("e2e3"); app.draw(); self.assertEqual(app.used[1],-3)
+        app.game.load_position("R5k1/1R6/8/8/8/8/p7/6K1 b"); app.game.history.append((app.game.board[:],1,0,"","a1a8","."))
+        app.note_result(); app.note_result(); self.assertEqual(app.record()["shatranj/Easy"],[1,0,0])
+
 class Startup(unittest.TestCase):
     def test_click_before_first_frame(self):
         # in a browser, the click that starts the game can arrive before anything is drawn
