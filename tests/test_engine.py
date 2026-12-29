@@ -146,6 +146,10 @@ class AI(unittest.TestCase):
         first=choose(g,"Easy"); g.make_move(first); after=g.board[:]; g.undo()
         g.history.append((after,-1,0,"",first,"."))  # pretend we have been there
         self.assertNotEqual(choose(g,"Easy"),first)
+    def test_makes_progress_before_fifty_move_draw(self):
+        for level in ("Easy","Normal"):
+            g=Game("shatranj","1n1nk3/8/8/8/8/8/P7/R1N1K1NR w",True); g.quiet=98
+            self.assertEqual(choose(g,level),"a2a3")     # the only move that resets the count
     def test_time_limit(self):
         t=time.monotonic(); self.assertIn(choose(Game(),"Expert"),Game().legal_moves())
         self.assertLess(time.monotonic()-t,7)

@@ -23,7 +23,9 @@ class Screens:
                 c.blit(self.paper,self.P(*box[:2]),self.R(box)); self.ornament(box)
             self.text("SHATRANJ",260,48,th.INK,self.big,True); self.text("The royal game",260,118,th.RED,self.head,True)
             self.divider(260,156,150)
-            self.button("New game",(70,176,380,58),lambda:(setattr(self,"puzzle",None),self.new(),self.go("play")),"play")
+            kept=self.saved() is not None
+            self.button("New game",(70,176,186 if kept else 380,58),self.fresh,"play")
+            if kept: self.button("Continue",(264,176,186,58),self.resume,"redo")
             self.rule((70,176,380,58),th.WORLDS[self.world][5],3,7)
             watch=self.vs_ai=="watch"
             items=[("crown","Variant: "+VARIANTS[self.variant].title.split(" (")[0],lambda:self.cycle("variant",VARIANTS)),
@@ -70,7 +72,8 @@ class Screens:
                     if w: line+=w+" "
                 y+=5
             self.button("Back",(440,636,120,38),lambda:self.go("menu"))
-        else: self.draw_game(); self.draw_victory()
+        else: self.draw_game(); self.draw_assist(); self.draw_victory()
+        self.draw_confirm()
         if self.tip:
             t,x,y=self.tip; w=self.f.size(t)[0]/k+18; box=(min(x-w/2,990-w),max(4,y),w,24)
             pg.draw.rect(self.c,th.PARCH,self.R(box)); self.rule(box); self.text(t,box[0]+9,box[1]-1)

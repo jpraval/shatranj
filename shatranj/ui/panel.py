@@ -2,6 +2,7 @@
 import time
 import pygame as pg
 from .. import theme as th, shuffle
+from ..engine import MODERN_FIFTY_MOVE_RULE
 from ..engine import in_check, color
 
 class Panel:
@@ -14,6 +15,10 @@ class Panel:
         elif self.thinking: status="The opponent ponders…"
         elif self.puzzle: status=f"Win by checks in {self.left} moves"
         else: status=("White" if g.turn==1 else "Black")+" to move"+(" (check)" if in_check(b,g.turn) else "")
+        if not end and g.modern_draws and g.quiet>=40:   # warn before the no-progress draw
+            status=("White" if g.turn==1 else "Black")+f" to move, draw in {(MODERN_FIFTY_MOVE_RULE-g.quiet+1)//2}"
+        if not self.computer_turn() and not end:
+            self.button("",(936,42,32,28),self.ask_hint,"bulb","Hint (H)")
         self.text(status,826,73,th.RED,self.f,True)
         for n,side in enumerate((1,-1)):
             x=684+n*144; card=(x,100,140,70); active=not end and g.turn==side
@@ -58,8 +63,8 @@ class Panel:
         share=1/(1+10**(-max(-3000,min(3000,score))/600)); white=round(604*share)
         pg.draw.rect(c,th.INK,self.R((661,48,10,604))); pg.draw.rect(c,th.IVORY,self.R((661,48 if self.flip else 652-white,10,white)))
         self.rule((661,48,10,604))
-        acts=[("undo","Undo",self.undo),("redo","Redo",self.redo),("restart","Restart",self.new),
-          ("flip","Flip board",lambda:setattr(self,"flip",not self.flip)),("save","Save game",self.save),("load","Load game",self.load),
+        acts=[("undo","Undo",self.undo),("redo","Redo",self.redo),("restart","Restart",lambda:self.guard(self.new)),
+          ("flip","Flip board",lambda:setattr(self,"flip",not self.flip)),("save","Save game",self.save),("load","Load game",lambda:self.guard(self.load)),
           ("menu","Main menu",lambda:(self.reset(),self.go("menu")))]
         if self.paused: acts.append(("play","Resume computer",lambda:setattr(self,"paused",False)))
         elif self.vs_ai=="watch": acts.append(("pause","Pause",self.pause))

@@ -1,6 +1,6 @@
 """Negamax, alpha-beta, iterative deepening, transposition table."""
 import time
-from .engine import pseudo,apply,revert,legal,outcome,name,color,VARIANTS
+from .engine import MODERN_FIFTY_MOVE_RULE,pseudo,apply,revert,legal,outcome,name,color,VARIANTS
 
 # Hand-chosen heuristics, not empirically tuned. The variants move identically, so they start equal.
 VALUES={v:dict(K=0,F=180,B=130,N=400,R=600,P=100) for v in VARIANTS}
@@ -41,7 +41,7 @@ def choose(game,level="Normal",report=None,values=None,mobility=4):
     deadline=time.monotonic()+limit if limit else None
     def order(moves,best):
         return sorted(moves,key=lambda m:(m!=best, -(vals.get(b[m[1]].upper(),0)*10-vals[b[m[0]].upper()]) if b[m[1]]!="." else 1))
-    def search(turn,depth,alpha,beta,ply):
+    def search(turn,depth,alpha,beta,ply,quiet):
         nonlocal nodes; nodes+=1
         if deadline and time.monotonic()>deadline: raise Timeout
         if ply and game.modern_draws:
@@ -50,16 +50,23 @@ def choose(game,level="Normal",report=None,values=None,mobility=4):
         moves=legal(b,turn)
         o=outcome(v,b,turn,moves)
         if o: return o[0]*turn*(MATE-ply),None
-        if depth==0: return evaluate(vals,b,turn,mobility),None
-        key=("".join(b),turn); hit=tt.get(key); best=None
+        limit=MODERN_FIFTY_MOVE_RULE if game.modern_draws else 0
+        if limit and ply and quiet>=limit: return 0,None
+        if depth==0:
+            score=evaluate(vals,b,turn,mobility)
+            # an advantage fades as the draw nears, so the stronger side pushes a pawn or captures
+            if limit and quiet>limit//2: score=score*(limit-quiet)//(limit//2)
+            return score,None
+        key=("".join(b),turn,quiet if quiet>60 else 0); hit=tt.get(key); best=None
         if hit:
             d,score,flag,best=hit
             if d>=depth and ply and abs(score)<MATE-100 and (flag==0 or flag==1 and score>=beta or flag==-1 and score<=alpha):
                 return score,best
         a0=alpha; top=-10*MATE; path.add(key)
         for s,t in order(moves,best):
+            after=0 if b[t]!="." or b[s] in "Pp" else quiet+1
             old=apply(b,s,t)
-            try: score=-search(-turn,depth-1,-beta,-alpha,ply+1)[0]
+            try: score=-search(-turn,depth-1,-beta,-alpha,ply+1,after)[0]
             finally: revert(b,s,t,old)
             if score>top: top,best=score,(s,t)
             alpha=max(alpha,score)
@@ -72,13 +79,13 @@ def choose(game,level="Normal",report=None,values=None,mobility=4):
         copy=b[:]; turn=game.turn; m=first; out=[]
         while m and len(out)<length and m in legal(copy,turn):
             out.append(name(m[0])+name(m[1])); apply(copy,*m); turn=-turn
-            hit=tt.get(("".join(copy),turn)); m=hit[3] if hit else None
+            hit=tt.get(("".join(copy),turn,0)); m=hit[3] if hit else None
         return out
     moves=game.legal_moves()
     if not moves: return None
     result=moves[0]
     for d in range(1,depth_max+1):
-        try: score,m=search(game.turn,d,-10*MATE,10*MATE,0)
+        try: score,m=search(game.turn,d,-10*MATE,10*MATE,0,game.quiet)
         except Timeout: break  # path is rebuilt on the next call
         result=name(m[0])+name(m[1])
         if report: report(dict(depth=d,score=score*game.turn,nodes=nodes,seconds=time.monotonic()-start,pv=line(m,d)))

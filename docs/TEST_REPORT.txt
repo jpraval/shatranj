@@ -4,6 +4,7 @@ test_analysis_line_is_legal (tests.test_engine.AI.test_analysis_line_is_legal) .
 test_avoids_repetition_when_ahead (tests.test_engine.AI.test_avoids_repetition_when_ahead) ... ok
 test_bare_king_taken (tests.test_engine.AI.test_bare_king_taken) ... ok
 test_full_games_legal (tests.test_engine.AI.test_full_games_legal) ... ok
+test_makes_progress_before_fifty_move_draw (tests.test_engine.AI.test_makes_progress_before_fifty_move_draw) ... ok
 test_mate_in_one (tests.test_engine.AI.test_mate_in_one) ... ok
 test_time_limit (tests.test_engine.AI.test_time_limit) ... ok
 test_solutions_end_in_mate (tests.test_engine.Puzzles.test_solutions_end_in_mate) ... ok
@@ -26,10 +27,12 @@ test_kings_face (tests.test_engine.Spec.test_kings_face) ... ok
 test_opening_moves (tests.test_engine.Spec.test_opening_moves) ... ok
 test_safeguards_off (tests.test_engine.Spec.test_safeguards_off) ... ok
 test_stalemate_inversion (tests.test_engine.Spec.test_stalemate_inversion) ... ok
+test_autosave_continue_and_confirm (tests.test_ui.Aids.test_autosave_continue_and_confirm) ... ok
+test_hint_is_legal (tests.test_ui.Aids.test_hint_is_legal) ... ok
 test_click_before_first_frame (tests.test_ui.Startup.test_click_before_first_frame) ... ok
 test_every_piece_style_draws (tests.test_ui.Startup.test_every_piece_style_draws) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 12.444s
+Ran 31 tests in 14.730s
 
 OK
