@@ -1,5 +1,6 @@
 # SHATRANJ — The Royal Game
 Historical chess (Shatranj and a two-player Chaturanga reconstruction) in Python and Pygame.
+SHATRANJ — The Royal Game brings the ancestors of modern chess to the desktop. Play against the computer in Persian-Arabic Shatranj or a two-player reconstruction of Indian Chaturanga, on a board inspired by medieval manuscripts and royal courts. Built with Python and Pygame around an independent rules engine, it keeps documented history separate from modern assumptions and labels uncertain rules clearly.
 
 ![Demo](docs/demo.gif)
 
