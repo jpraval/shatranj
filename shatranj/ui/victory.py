@@ -2,6 +2,7 @@
 import time
 import pygame as pg
 from .. import theme as th
+from ..explain import explain
 
 class Victory:
     def draw_victory(self):
@@ -21,9 +22,10 @@ class Victory:
         solved=self.puzzle and winner==1
         title="Puzzle solved" if solved else "A drawn game" if winner==0 else ("White" if winner==1 else "Black")+" is victorious"
         self.text(title,340,292,th.INK,self.head,True)
-        self.text("by "+reason.split(" (")[0],340,334,th.RED,self.f,True)
-        if winner and not solved: self.text(self.who(winner),340,362,th.INK,self.f,True)
-        self.text(f"{(len(self.game.history)+1)//2} moves",340,390,th.INK,self.small,True)
+        by="by "+reason.split(" (")[0]+(f"  ({self.who(winner)})" if winner and not solved else "")
+        self.text(by,340,326,th.RED,self.f,True)
+        for n,line in enumerate(explain(self.game,winner,reason)): self.text(line,340,354+n*22,th.INK,self.small,True)
+        self.text(f"{(len(self.game.history)+1)//2} moves",340,404,th.INK,self.small,True)
         first=("Next puzzle",self.start_puzzle) if solved else ("Play again",self.new)
         for n,(label,fn) in enumerate((first,("Review game",self.start_review),
                                        ("Main menu",lambda:(self.reset(),self.go("menu"))))):

@@ -7,6 +7,7 @@ test_full_games_legal (tests.test_engine.AI.test_full_games_legal) ... ok
 test_makes_progress_before_fifty_move_draw (tests.test_engine.AI.test_makes_progress_before_fifty_move_draw) ... ok
 test_mate_in_one (tests.test_engine.AI.test_mate_in_one) ... ok
 test_time_limit (tests.test_engine.AI.test_time_limit) ... ok
+test_stalemate_and_bare_king_explained_per_variant (tests.test_engine.Explanations.test_stalemate_and_bare_king_explained_per_variant) ... ok
 test_solutions_end_in_mate (tests.test_engine.Puzzles.test_solutions_end_in_mate) ... ok
 test_bare_king (tests.test_engine.Rules.test_bare_king) ... ok
 test_checkmate (tests.test_engine.Rules.test_checkmate) ... ok
@@ -34,6 +35,6 @@ test_click_before_first_frame (tests.test_ui.Startup.test_click_before_first_fra
 test_every_piece_style_draws (tests.test_ui.Startup.test_every_piece_style_draws) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 15.614s
+Ran 33 tests in 15.538s
 
 OK

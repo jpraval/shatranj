@@ -121,6 +121,14 @@ class Shuffled(unittest.TestCase):
         for row in shuffle.arrangements("shatranj"):
             a,b=row.index("B"),row.rindex("B"); self.assertNotEqual(a%4,b%4)
 
+class Explanations(unittest.TestCase):
+    def test_stalemate_and_bare_king_explained_per_variant(self):
+        from shatranj.explain import explain
+        for v,word in (("shatranj","causes"),("chaturanga","stalemated player wins")):
+            g=Game(v); self.assertIn(word,explain(g,1,"stalemate")[1])
+        self.assertIn("first",explain(Game("chaturanga"),1,"bare king")[1])
+        self.assertIn("reply",explain(Game(),1,"bare king")[1])
+
 class AI(unittest.TestCase):
     def test_mate_in_one(self):
         for v in VARIANTS:

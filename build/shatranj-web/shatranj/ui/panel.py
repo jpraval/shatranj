@@ -1,19 +1,24 @@
 """Panel methods of the App."""
 import time
 import pygame as pg
-from .. import theme as th
+from .. import theme as th, shuffle
+from ..engine import MODERN_FIFTY_MOVE_RULE
 from ..engine import in_check, color
 
 class Panel:
     def draw_panel(self,end,moves,idx):
         g=self.game; b=g.board; c=self.c; k=self.k
         c.blit(self.paper,self.P(674,32),self.R((674,32,304,636))); self.ornament((674,32,304,636))
-        self.text(self.puzzle["title"] if self.puzzle else g.variant.title.split(" (")[0],826,43,th.INK,self.head,True)
+        self.text(self.puzzle["title"] if self.puzzle else g.variant.title.split(" (")[0].split(":")[0]+(f" #{n}" if (n:=shuffle.number(g.key,g.start)) else ""),826,43,th.INK,self.head,True)
         if end: status=("Draw" if end[0]==0 else ("White" if end[0]==1 else "Black")+" wins")+": "+end[1].split(" (")[0]
         elif time.time()-self.msg[1]<1.5: status=self.msg[0]
         elif self.thinking: status="The opponent ponders…"
         elif self.puzzle: status=f"Win by checks in {self.left} moves"
         else: status=("White" if g.turn==1 else "Black")+" to move"+(" (check)" if in_check(b,g.turn) else "")
+        if not end and g.modern_draws and g.quiet>=40:   # warn before the no-progress draw
+            status=("White" if g.turn==1 else "Black")+f" to move, draw in {(MODERN_FIFTY_MOVE_RULE-g.quiet+1)//2}"
+        if not self.computer_turn() and not end:
+            self.button("",(936,42,32,28),self.ask_hint,"bulb","Hint (H)")
         self.text(status,826,73,th.RED,self.f,True)
         for n,side in enumerate((1,-1)):
             x=684+n*144; card=(x,100,140,70); active=not end and g.turn==side
@@ -38,7 +43,7 @@ class Panel:
                 h=g.history[ply]; mv=h[4]; q=h[0][idx(mv[:2])]; x=722+col*120
                 if ply==len(moves)-1: self.rule((x-3,y+1,112,26),th.RED,1,5)
                 c.blit(pg.transform.smoothscale(self.art[q.upper(),color(q)],self.P(26,26)),self.P(x,y))
-                self.text(mv[:2]+(" × " if h[5]!="." else " – ")+mv[2:],x+30,y+1)
+                self.text(mv[:2]+(" × " if h[5]!="." else " – ")+mv[2:]+(" ?" if ply in self.marks else ""),x+30,y+1)
         if not moves: self.text("No moves yet",826,250,th.INK,self.f,True)
         if most:
             pg.draw.rect(c,(196,172,126),self.R((960,236,8,224)),border_radius=round(4*k))
@@ -47,7 +52,8 @@ class Panel:
         self.rule((684,466,284,84),th.GOLD,1,7); info=self.info
         score=info["score"] if info else 0
         if end: score=end[0]*100000
-        if info:
+        if self.reviewing: self.text(self.review_text(),826,495,th.RED,self.f,True)
+        elif info:
             verdict=("White" if score>0 else "Black")+" can force a win" if abs(score)>90000 else f"{score/100:+.2f}"
             self.text(f"{verdict}   depth {info['depth']}",692,469,th.RED,self.small)
             self.text(f"{info['nodes']:,} positions in {info['seconds']:.1f} s",692,488,th.INK,self.small)
@@ -58,8 +64,8 @@ class Panel:
         share=1/(1+10**(-max(-3000,min(3000,score))/600)); white=round(604*share)
         pg.draw.rect(c,th.INK,self.R((661,48,10,604))); pg.draw.rect(c,th.IVORY,self.R((661,48 if self.flip else 652-white,10,white)))
         self.rule((661,48,10,604))
-        acts=[("undo","Undo",self.undo),("redo","Redo",self.redo),("restart","Restart",self.new),
-          ("flip","Flip board",lambda:setattr(self,"flip",not self.flip)),("save","Save game",self.save),("load","Load game",self.load),
+        acts=[("undo","Undo",self.undo),("redo","Redo",self.redo),("restart","Restart",lambda:self.guard(self.new)),
+          ("flip","Flip board",lambda:setattr(self,"flip",not self.flip)),("save","Save game",self.save),("load","Load game",lambda:self.guard(self.load)),
           ("menu","Main menu",lambda:(self.reset(),self.go("menu")))]
         if self.paused: acts.append(("play","Resume computer",lambda:setattr(self,"paused",False)))
         elif self.vs_ai=="watch": acts.append(("pause","Pause",self.pause))

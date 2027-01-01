@@ -20,11 +20,12 @@ class App(Widgets, Screens, BoardView, Panel, Victory, Assist, Extras):
         pg.init(); pg.display.set_caption("SHATRANJ — The Royal Game")
         self.win=pg.display.set_mode((1200,840),pg.RESIZABLE); self.k=0; self.anim=None; self.seen=0
         self.knock=th.click_sound(); self.thud=th.click_sound(260)
-        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Royal"; self.shown="menu"; self.danger=True; self.drag=False; self.skip=False; self.counted=set(); self.marks={}; self.reviewing=""; self.web=WEB; self.auto=SAVE.with_name(".shatranj_autosave.json"); self.stored=None; self.typed=""; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
+        self.variant="shatranj"; self.level="Normal"; self.vs_ai=True; self.human=1; self.safe=True; self.style="Royal"; self.shown="menu"; self.analysis=False; self.danger=True; self.drag=False; self.skip=False; self.counted=set(); self.marks={}; self.reviewing=""; self.web=WEB; self.auto=SAVE.with_name(".shatranj_autosave.json"); self.stored=None; self.typed=""; self.fade=None; self.born=0; self.limit="No limit"; self.level2="Easy"; self.moved=0; self.msg=("",0); self.last=time.monotonic()
         self.scene="menu"; self.view=(0,0,1.0); self.setup="Classical"; self.shuffle_no=random.randrange(1,2881); self.buttons=[]; self.world=None; self.ended=None; self.dismissed=False; self.job=None; self.puzzle=None; self.number=0; self.left=0; self.buttons=[]; self.token=0; self.run=True; self.new()
     def start_puzzle(self):
         """Each press of the menu button offers the next puzzle."""
         self.puzzle=pz.PUZZLES[self.number%len(pz.PUZZLES)]; self.number+=1; self.new(); self.go("play")
+    def visible_rows(self): return 8 if self.analysis or self.reviewing else 11
     def setup_position(self):
         if self.setup=="Classical": return None
         # variants have different counts, so wrap the number into range
@@ -84,7 +85,7 @@ class App(Widgets, Screens, BoardView, Panel, Victory, Assist, Extras):
     def count(self):
         if self.puzzle: self.left=self.puzzle["moves"]-(len(self.game.history)+1)//2
     def scroll(self,step):
-        most=max(0,(len(self.game.history)+1)//2-8)
+        most=max(0,(len(self.game.history)+1)//2-self.visible_rows())
         top=max(0,min(most,(most if self.top is None else self.top)+step))
         self.top=None if top==most else top
     def cycle(self,attr,opts):
@@ -119,8 +120,8 @@ class App(Widgets, Screens, BoardView, Panel, Victory, Assist, Extras):
         for r,fn in self.buttons:
             if r.collidepoint(p): fn(); return
         g=self.game
-        if not self.ask and self.scene=="play" and 684<=p[0]<=972 and 236<=p[1]<=460:
-            if p[0]>=954: self.top=None; self.scroll(-int((1-(p[1]-236)/224)*max(0,(len(g.history)+1)//2-8)))
+        if not self.ask and self.scene=="play" and 684<=p[0]<=972 and 236<=p[1]<=236+self.visible_rows()*28:
+            if p[0]>=954: self.top=None; self.scroll(-int((1-(p[1]-236)/(self.visible_rows()*28))*max(0,(len(g.history)+1)//2-self.visible_rows())))
             return
         if self.ask: return
         if self.scene=="learn": self.practise(pos); return

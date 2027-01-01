@@ -32,8 +32,8 @@ class Panel:
             for m,pc in enumerate([q for q in g.captured() if color(q)==-side][:15]):
                 c.blit(pg.transform.smoothscale(self.art[pc.upper(),-side],self.P(24,24)),self.P(x+m*8,174))
         self.text("White",734,204,th.RED); self.text("Black",854,204,th.RED); self.rule((684,230,284,1))
-        rows=(len(moves)+1)//2; most=max(0,rows-8); top=most if self.top is None else min(self.top,most)
-        for n in range(min(8,rows-top)):
+        rows=(len(moves)+1)//2; most=max(0,rows-self.visible_rows()); top=most if self.top is None else min(self.top,most)
+        for n in range(min(self.visible_rows(),rows-top)):
             row=top+n; y=236+n*28
             if row%2: pg.draw.rect(c,(218,198,154),self.R((684,y,272,28)))
             self.text(f"{row+1}.",690,y+1,th.INK,self.small)
@@ -46,10 +46,11 @@ class Panel:
                 self.text(mv[:2]+(" × " if h[5]!="." else " – ")+mv[2:]+(" ?" if ply in self.marks else ""),x+30,y+1)
         if not moves: self.text("No moves yet",826,250,th.INK,self.f,True)
         if most:
-            pg.draw.rect(c,(196,172,126),self.R((960,236,8,224)),border_radius=round(4*k))
-            size=max(30,224*8/rows)
-            pg.draw.rect(c,th.WALNUT,self.R((960,236+(224-size)*top/most,8,size)),border_radius=round(4*k))
-        self.rule((684,466,284,84),th.GOLD,1,7); info=self.info
+            pg.draw.rect(c,(196,172,126),self.R((960,236,8,self.visible_rows()*28)),border_radius=round(4*k))
+            size=max(30,self.visible_rows()**2*28/rows)
+            pg.draw.rect(c,th.WALNUT,self.R((960,236+(self.visible_rows()*28-size)*top/most,8,size)),border_radius=round(4*k))
+        info=self.info if self.analysis else None
+        if self.analysis or self.reviewing: self.rule((684,466,284,84),th.GOLD,1,7)
         score=info["score"] if info else 0
         if end: score=end[0]*100000
         if self.reviewing: self.text(self.review_text(),826,495,th.RED,self.f,True)
@@ -60,10 +61,11 @@ class Panel:
             for n in (0,1):
                 part=info["pv"][n*3:n*3+3]
                 if part: self.text(("Best line: " if n==0 else "then ")+", ".join(x[:2]+"–"+x[2:] for x in part),692,507+n*19,th.INK,self.small)
-        else: self.text("Computer analysis appears here",826,495,th.INK,self.small,True)
-        share=1/(1+10**(-max(-3000,min(3000,score))/600)); white=round(604*share)
-        pg.draw.rect(c,th.INK,self.R((661,48,10,604))); pg.draw.rect(c,th.IVORY,self.R((661,48 if self.flip else 652-white,10,white)))
-        self.rule((661,48,10,604))
+        elif self.analysis: self.text("Computer analysis appears here",826,495,th.INK,self.small,True)
+        if self.analysis:
+            share=1/(1+10**(-max(-3000,min(3000,score))/600)); white=round(604*share)
+            pg.draw.rect(c,th.INK,self.R((661,48,10,604))); pg.draw.rect(c,th.IVORY,self.R((661,48 if self.flip else 652-white,10,white)))
+            self.rule((661,48,10,604))
         acts=[("undo","Undo",self.undo),("redo","Redo",self.redo),("restart","Restart",lambda:self.guard(self.new)),
           ("flip","Flip board",lambda:setattr(self,"flip",not self.flip)),("save","Save game",self.save),("load","Load game",lambda:self.guard(self.load)),
           ("menu","Main menu",lambda:(self.reset(),self.go("menu")))]

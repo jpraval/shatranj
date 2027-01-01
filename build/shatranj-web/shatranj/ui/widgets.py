@@ -27,7 +27,9 @@ class Widgets:
             self.frame=th.wood(*self.P(636,636),frame,1)
             for row in self.tiles:
                 for tile in row: pg.draw.rect(tile,(176,138,70),tile.get_rect().inflate(-round(7*k),-round(7*k)),1)
-        draw={"Royal":th.royal,"Sculpted":lambda x,w,s:th.figure(x,w,s,True),"Figurative":th.figure,"Abstract":th.piece}[self.style]
+        draw={"Royal":th.royal,"Sculpted":lambda x,w,s:th.figure(x,w,s,True),"Figurative":th.figure,"Abstract":th.piece,"Battle":lambda x,w,s:th.royal(x,w,s,"war_"),
+              "Procession":lambda x,w,s:th.figure(x,w,s,True,th.PROCESSION),
+              "Staunton":lambda x,w,s:th.figure(x,w,s,True,th.STAUNTON)}[self.style]
         self.art={(x,c):draw(x,c==1,round(75*k)) for x in "KFRBNP" for c in (1,-1)}
         for c in (1,-1): self.art["E",c]=self.art["H",c]=self.art["B",c]
     def text(self,s,x,y,col=th.INK,font=None,center=False):
@@ -63,4 +65,5 @@ class Widgets:
         if self.flip: f,r=7-f,7-r
         return pg.Rect(40+f*75,50+(7-r)*75,75,75)
     def piece(self,p,x,y):
-        self.c.blit(self.art[p.upper(),color(p)],self.P(x,y))
+        art=self.art[p.upper(),color(p)]
+        self.c.blit(art,self.P(x,y))

@@ -17,7 +17,7 @@ Levels search 1–4 plies; Expert deepens for up to 5 s.
 ## How it works
 - A rules engine with no Pygame dependency supports two variants.
 - The computer uses negamax with alpha-beta pruning, iterative deepening and a transposition table, on a background thread.
-- 32 automated tests (`python -m unittest`).
+- 33 automated tests (`python -m unittest`).
 
 ## Analysis and replay
 The bar beside the board and the box under the move list show the computer's last evaluation (in pawns, positive favours White), search depth, positions searched and best line, starting with the move it chose. These come from an untuned evaluation.
@@ -40,6 +40,8 @@ Press **Pieces** in the menu to cycle through Royal, Sculpted, Figurative, Proce
 Hover over a piece to see where it can go (red rings for the opponent). Press H or the bulb for a hint. Unfinished games are auto-saved: choose Continue in the menu. Restart, Load and New game ask before abandoning one.
 
 Drag or click to move. Danger markers flag attacked, undefended pieces. After a game, Review game marks likely mistakes (a shallow search, so treat it as a guide). History has a practice screen for each piece's moves. Time controls with increments and a record against the computer are included.
+
+The main menu keeps play, puzzles and learning up front; other options are under Settings. Computer analysis is off by default. The end-of-game banner explains the result.
 
 ## Shuffled setup
 A modern twist: set **Setup** to Shuffled. The back rank is shuffled and mirrored, and leaping elephants always cover different squares. Each position has a number; type it on the menu to replay it.
